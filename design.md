@@ -2575,3 +2575,15 @@ Figma "Batch 3 image changes" (7565:8638) vs the live pages, heroes untouched. O
 
 - **Step 2 / 3 visuals** (Figma 7565:22419 "Configure Your Gift", 7565:22654 "Connect Your Webhook", 265×332): rebuilt as `public/cards/integrations-webhooks/StepConfigure.svg` and `StepConnect.svg`. Figma's own SVG export outlines text at ~80 KB, so the cards are generated from the node's measured geometry with Overpass / Roboto Mono outlined via opentype.js (same look, 52–69 KB). The photo in step 2 is a 176 px JPEG embedded as a data URI, so both render through plain `VectorCard` (no `<object>` wrapper).
 - **Closing gradient** (`ImpactClosing` new `dark` slot, used by `IntegrationDetail` when `moreWays` is set): the content sections sit on plain white; the existing `--gradient-impact-closing` ramp (white → #111111) starts right below them over a 30rem band, then stays #111111. The "More ways to connect" strip (`LogoBridge tone="dark"`) starts 14 / 15 / 18rem (mobile / md / lg) into the ramp, so it lands on near-black instead of mid-grey. Dark tone = white `SectionIntro` text, logos as white silhouettes (`brightness-0 invert`, 0.75 opacity) and a white `PillLink tone="light"`.
+
+## /pricing — V2 (CEO "January version" artifact, 2026-12-21)
+
+- Source: claude.ai artifact "January version: Stadium pricing" (version 1797778652-0460), not Figma.
+- Ported **verbatim** for an exact replica — an intentional exception to the token rule:
+  `app/components/pricing-v2/` holds the artifact's CSS (scoped under `.pv2`, px values
+  as authored), markup (`markup.ts`, browser-normalised to avoid hydration mismatch) and
+  calculator script (`script.ts`). Header + footer excluded; site `SiteHeader` / `PageClose` used.
+- Only site-integration change: `.pv2 .hero` gets +4rem top padding for the fixed header.
+- Previous page kept as backup at `/pricing-classic` (noindex, canonical → /pricing).
+  To switch back: swap `app/pricing/page.tsx` with `app/pricing-classic/page.tsx`.
+- Re-sync tooling: `scripts/pricing-v2/`.

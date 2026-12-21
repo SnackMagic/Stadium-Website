@@ -57,7 +57,7 @@ export default function CsrPage() {
             caption="Responsible business"
             title="Modern Slavery Statement"
             description="Read Stadium’s statement on modern slavery and responsible business practices."
-            cta={{ label: "Download statement", href: "mailto:hi@bystadium.com?subject=Modern%20Slavery%20Statement" }}
+            cta={{ label: "Download statement", href: "https://docsend.com/view/hw3deumiz7k672qp" }}
             image={statement}
             imageAlt="A hand holding a printed Modern Slavery Statement on a desk"
           />

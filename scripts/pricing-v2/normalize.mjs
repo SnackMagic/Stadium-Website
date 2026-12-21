@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+const f = process.argv[2];
+const src = fs.readFileSync(f, 'utf8');
+const m = src.match(/export const MARKUP = (".*");\n/s);
+const markup = JSON.parse(m[1]);
+const b = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+const p = await b.newPage();
+const norm = await p.evaluate(h => { const d = document.createElement('div'); d.innerHTML = h; return d.innerHTML; }, markup);
+await b.close();
+fs.writeFileSync(f, src.replace(m[0], 'export const MARKUP = ' + JSON.stringify(norm) + ';\n'));
+console.log(markup.length, '->', norm.length);
