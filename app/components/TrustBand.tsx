@@ -8,7 +8,9 @@ import { useState } from "react";
    set median; heights nudged so every mark carries ≈equal visual weight.
    Bloomberg was 1.78× the median (21→16); Google/Accenture were ~0.8×
    (24→26); Amazon ~1.16× (24→23). Widths follow each SVG's aspect. */
-const LOGOS = [
+export type TrustLogo = { src: string; alt: string; width: number; height: number };
+
+const LOGOS: TrustLogo[] = [
   { src: "/logos/fidelity.svg", alt: "Fidelity Investments", width: 81, height: 24 },
   { src: "/logos/solved.svg", alt: "isolved", width: 77, height: 20 },
   { src: "/logos/western-union.svg", alt: "Western Union", width: 87, height: 25 },
@@ -22,7 +24,23 @@ const LOGOS = [
 
 const COPIES = 3;
 
-export default function TrustBand() {
+/* Optional props let other pages reuse the same marquee (Perks brand strip):
+   `caption` replaces the eyebrow, `logos` the set, `logoClassName` the tint
+   (default: 60% grey; pre-tinted SVGs pass ""), `stripClassName` the strip
+   height and `trackAlign` the logo alignment (items-end by default). */
+export default function TrustBand({
+  caption = "10,000+ companies count on Stadium",
+  logos = LOGOS,
+  logoClassName = "opacity-60 grayscale-100",
+  stripClassName = "h-[1.75rem] lg:h-[2.5rem]",
+  trackAlign = "items-end",
+}: {
+  caption?: string;
+  logos?: TrustLogo[];
+  logoClassName?: string;
+  stripClassName?: string;
+  trackAlign?: "items-end" | "items-center";
+} = {}) {
   const [paused, setPaused] = useState(false);
   const tapToggle = () => {
     if (window.matchMedia("(pointer: coarse)").matches) setPaused((p) => !p);
@@ -65,19 +83,19 @@ export default function TrustBand() {
         className="px-section-x-sm text-center font-sans text-eyebrow-sm uppercase tracking-[0.0625rem] text-[#757679] md:whitespace-nowrap md:text-eyebrow-md lg:text-eyebrow-lg lg:leading-6"
         data-animation="reveal"
       >
-        10,000+ companies count on Stadium
+        {caption}
       </h2>
 
       {/* tap toggles only on coarse pointers — mouse users have hover */}
       <div
         data-animation="reveal"
-        className="trust-strip relative h-[1.75rem] w-full overflow-hidden lg:h-[2.5rem]"
+        className={`trust-strip relative w-full overflow-hidden ${stripClassName}`}
         onClick={tapToggle}
       >
         {/* Identical copies with trailing padding equal to the gap, so a
             shift of exactly one copy width lands on an identical frame */}
         <div
-          className="trust-marquee-track flex h-full w-max items-end"
+          className={`trust-marquee-track flex h-full w-max ${trackAlign}`}
           style={paused ? { animationPlayState: "paused" } : undefined}
         >
           {Array.from({ length: COPIES }, (_, copy) => (
@@ -86,7 +104,7 @@ export default function TrustBand() {
               aria-hidden={copy > 0 || undefined}
               className="flex items-end gap-[2rem] pr-[2rem] md:gap-[2.5rem] md:pr-[2.5rem] lg:gap-[3.5rem] lg:pr-[3.5rem]"
             >
-              {LOGOS.map((logo) => (
+              {logos.map((logo) => (
                 <Image
                   key={logo.alt}
                   src={logo.src}
@@ -95,7 +113,7 @@ export default function TrustBand() {
                   height={logo.height}
                   loading="lazy"
                   style={{ height: `${logo.height / 16}rem` }}
-                  className="w-auto max-w-none shrink-0 opacity-60 grayscale-100"
+                  className={`w-auto max-w-none shrink-0 ${logoClassName}`}
                 />
               ))}
             </div>

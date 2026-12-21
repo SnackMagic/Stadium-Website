@@ -10,10 +10,13 @@ import SiteHeader from "../SiteHeader";
 
 export default function ImpactPageShell({
   hero,
+  afterHero,
   children,
   closing,
 }: {
   hero: ReactNode;
+  /* band between the hero and the 160-rhythm sections (e.g. the TrustBand logo strip, as on the home page) */
+  afterHero?: ReactNode;
   children: ReactNode;
   closing: ReactNode;
 }) {
@@ -22,7 +25,14 @@ export default function ImpactPageShell({
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col overflow-x-clip bg-white outline-none">
         {hero}
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-16 py-16 md:gap-24 md:py-24 lg:gap-40 lg:py-40">{children}</div>
+        {afterHero}
+        <div
+          className={`grid grid-cols-[minmax(0,1fr)] gap-16 md:gap-24 lg:gap-40 ${
+            afterHero ? "pb-16 pt-6 md:pb-24 md:pt-10 lg:pb-40 lg:pt-16" : "py-16 md:py-24 lg:py-40"
+          }`}
+        >
+          {children}
+        </div>
         {closing}
       </main>
       <PageClose />

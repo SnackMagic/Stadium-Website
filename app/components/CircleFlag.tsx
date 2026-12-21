@@ -13,7 +13,8 @@ import type { CSSProperties } from "react";
      --circle-flag-shadow         (default none; `shadow` prop applies the soft drop) */
 
 export const FLAG_CODES = [
-  "ae", "au", "br", "ca", "de", "fr", "gb", "in", "it", "jp", "mx", "ng", "nl", "se", "sg", "us", "za",
+  "ae", "au", "br", "ca", "cl", "de", "es", "fr", "gb", "in", "it", "jm", "jp", "lk", "mx", "ng", "nl", "ph",
+  "pk", "se", "sg", "th", "us", "vn", "za",
 ] as const;
 export type FlagCode = (typeof FLAG_CODES)[number];
 

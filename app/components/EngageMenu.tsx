@@ -160,6 +160,12 @@ const I = {
       <path d="M3 10h18" />
     </svg>
   ),
+  tag: (p: IconProps) => (
+    <svg {...iconBase(p.className)}>
+      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+      <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+    </svg>
+  ),
   store: (p: IconProps) => (
     <svg {...iconBase(p.className)}>
       <path d="M4 9V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v4" />
@@ -236,6 +242,16 @@ export const COLUMNS: Group[][] = [
         { label: "Diversity, Equity, & Inclusion", Icon: I.smile, href: "/events#diversity-equity-inclusion" },
       ],
     },
+    {
+      label: "Perks",
+      href: "/ways-to-engage/perks",
+      items: [
+        { label: "How Perks Works", Icon: I.repeat, href: "/ways-to-engage/perks#how-it-works" },
+        { label: "What the Pass Unlocks", Icon: I.tag, href: "/ways-to-engage/perks#unlocks" },
+        { label: "The Perks App", Icon: I.send, href: "/ways-to-engage/perks#app" },
+        { label: "For Program Owners", Icon: I.users, href: "/ways-to-engage/perks#program-owners" },
+      ],
+    },
   ],
 ];
 
@@ -255,6 +271,7 @@ const GROUP_WIPE: Record<string, string> = {
   Snacks: "bg-[linear-gradient(270deg,#5b9bf8,#2178f5,#175fc0)]", // blue
   Gifting: "bg-[linear-gradient(270deg,#ffcb47,#ffb800,#e08a00)]", // amber
   Events: "bg-[linear-gradient(270deg,#ff8098,#ff5b77,#e11d48)]", // pink
+  Perks: "bg-[linear-gradient(270deg,#ffa24d,#ff7a1a,#e0580a)]", // orange
 };
 const SPECTRUM_WIPE =
   "bg-[linear-gradient(270deg,#8d12e7,#0b7afc,#ffb800,#ff5b77,#00c036)]";

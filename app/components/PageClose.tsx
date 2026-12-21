@@ -37,8 +37,8 @@ const LINK_COLUMNS: {
     {
       heading: "About Us",
       links: [
-        { label: "Company", href: "https://www.bystadium.com/about" },
-        { label: "Careers", href: "https://www.bystadium.com/careers" },
+        { label: "Company", href: "/about" },
+        { label: "Careers", href: "/careers" },
         { label: "CSR", href: "/csr" },
         {
           label: "Reviews & Testimonials",

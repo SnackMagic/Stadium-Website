@@ -208,6 +208,12 @@
   --color-governance-tray: #e3e4e7; /* /impact/leadership hero · guardrails tray (GovernanceScene) */
   --color-governance-on: #111111; /* /impact/leadership hero · toggles on (near-black, Figma 211:16578) */
   --color-hero-muted: #919295; /* hero visuals · secondary text on white (Figma 2026-11-05 colour pass: finance, cx, office) */
+  /* /ways-to-engage/perks hero scene (Figma n9SjmDjzB1PeZAYJ5w43fr 7868:8679) */
+  --color-perks-line: #e6e6ea; /* unselected pass row border */
+  --color-perks-radio: #c9cacd; /* unselected radio ring */
+  --color-perks-best-bg: #f4f1ff; /* selected (best-fit) pass row fill */
+  --color-perks-best-ink: #5b2aa8; /* best-fit helper text */
+  --color-perks-tag-ink: #1e6b12; /* "AT CHECKOUT" tag text (fill = canvas-green) */
   --color-office-card: #e3e4e7; /* /impact/office-admins hero · location cards (Figma 128:25839) */
   --color-office-divider: #d1d2d6; /* /impact/office-admins hero · hairline inside location cards */
   --color-finance-card: #1f2021; /* /impact/finance hero · dark team cards + average strip (Figma 128:19017, 2026-11-05 colour pass) */

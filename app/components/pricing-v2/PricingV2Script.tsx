@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { MARKUP } from "./markup";
+import { brandMarkup, type PricingBrand } from "./brand";
 import { SCRIPT } from "./script";
 
 /* /pricing V2 — the CEO's "January version: Stadium pricing" artifact, ported 1:1
@@ -14,11 +14,11 @@ import { SCRIPT } from "./script";
    half resets it on mount and the original
    vanilla-JS script runs against it. Every listener the script registers is
    recorded and removed on unmount (client navigation / Strict Mode remounts). */
-export default function PricingV2Script() {
+export default function PricingV2Script({ brand }: { brand?: PricingBrand }) {
   useEffect(() => {
     const el = document.getElementById("pv2");
     if (!el) return;
-    el.innerHTML = MARKUP;
+    el.innerHTML = brandMarkup(brand);
 
     const added: [EventTarget, string, EventListenerOrEventListenerObject, unknown][] = [];
     const observers: MutationObserver[] = [];
@@ -56,7 +56,7 @@ export default function PricingV2Script() {
       observers.forEach((o) => o.disconnect());
       el.innerHTML = "";
     };
-  }, []);
+  }, [brand]);
 
   return null;
 }

@@ -82,7 +82,6 @@ export default function TeamHero({
         sizes="100vw"
         className="pointer-events-none object-cover object-top"
       />
-
       <div
         className={
           aligned

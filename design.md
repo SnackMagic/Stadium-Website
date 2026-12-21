@@ -2587,3 +2587,26 @@ Figma "Batch 3 image changes" (7565:8638) vs the live pages, heroes untouched. O
 - Previous page kept as backup at `/pricing-classic` (noindex, canonical → /pricing).
   To switch back: swap `app/pricing/page.tsx` with `app/pricing-classic/page.tsx`.
 - Re-sync tooling: `scripts/pricing-v2/`.
+- `?from_brand=confetti|swagmagic|snackmagic` (2026-12-21, `pricing-v2/brand.ts`): same param,
+  parser and co-brand pill as the classic page; instead of a light tint, the purple surfaces
+  (hero, estimate panel, `#1A0629` selected/ink states, hero linework) switch to a DARK palette
+  per brand — Confetti plum/indigo/sapphire, Swagmagic Parsley green, Snackmagic Sapphire blue.
+  No param / `stadium` / unknown = default purple. Case-insensitive; first value wins if repeated.
+
+## /ways-to-engage/perks — Stadium Perks (2026-12-22)
+
+Figma n9SjmDjzB1PeZAYJ5w43fr → **7868:8638** ("Stadium Perks · Final page"). Built on `IntegrationDetail` (canvas hero + white sections on the 160 rhythm + `ImpactClosing`), files in `app/components/perks/`.
+
+**Navigation** — `EngageMenu` `COLUMNS` gained a fifth group **Perks** (third column, under Events; orange accent wipe `#ffa24d → #ff7a1a → #e0580a`; items deep-link to `#how-it-works`, `#unlocks`, `#app`, `#program-owners`). The same data feeds the mobile accordion, so header, dropdown and mobile nav all update from one place.
+
+**Hero visual** — `PerkPassScene.tsx` (Remotion, stage **530 × 378** = the cluster of Figma 7868:8679: pass card 0,20 · 350 × 358 r20; unlocks card 342,0 · 188 × 308 r20; shadow `0 12 32`) hosted by `PerkPass.tsx` (copy of the OpenSpatialCanvas host: play-once intro, loop from frame 96, pause off-screen, reduced-motion still = frame 96). `visualMaxWidth="33.125rem"`. Timeline: 0–96 intro (card springs, rows stagger, 6-month row selects, leftover counts 0 → 38, ADD PASS pops, unlocks card lands, deals fade in); 96–396 loop (selection hops to 12 months and back, ADD PASS press, unlocks card lifts and its three deals light up in turn, both cards float on whole-cycle sines). Tokens added: `perks-line #e6e6ea`, `perks-radio #c9cacd`, `perks-best-bg #f4f1ff`, `perks-best-ink #5b2aa8`, `perks-tag-ink #1e6b12`.
+
+**Brand strip** — the shared `TrustBand` marquee, now parameterised (`caption`, `logos`, `logoClassName`, `stripClassName`, `trackAlign`; defaults unchanged for the home page). Logos are pre-tinted `#6b6c71` SVGs in `public/perks/logos/` (Walt Disney World, Six Flags, SeaWorld, Avis, Target, Ford). Sources: Target and Ford from Simple Icons (CC0); the others from Wikipedia SVG files. Third-party trademarks: get brand-owner approval before launch. No Universal or Home Depot mark (no usable single-colour SVG found).
+
+**UI mock-ups as SVG** (`scripts/svg-cards.mjs`, group `perks`): `LeakBalance`, `LeakExpiring`, `LeakCheckout` (389 × 250), `PassCheckout` (1232 × 409), `AppPhone` (600 × 600), `OwnersStranded/Checkout/Shop/Codes` (536 × 74). Exported from the graphic frames; the ancestor page/tray rects that Figma adds were cut out before the script ran.
+
+**Shared components touched** — `FaqAccordion` gained `flush` (no section gutters inside a `WhiteBox`); `IntegrationDetail` `cta` accepts `caption`. FAQ answers 02–10 come from Page D (7851:8638).
+
+**Left for later** — tablet/mobile Figma frames (page verified at 375/768/1440: no horizontal scroll), per-section scroll reveals beyond the shared `data-animation="reveal"`, Home Depot / Universal logos.
+
+**Licence note** — Remotion's company licence applies (teams of 4+), unchanged.

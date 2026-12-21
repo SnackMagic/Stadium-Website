@@ -28,6 +28,8 @@ export type IntegrationDetailProps = {
   heroVisual?: ReactNode;
   /* the visual's stage width in rem, e.g. "36.25rem" */
   heroVisualWidth?: string;
+  /* band directly under the hero, outside the 160 rhythm (e.g. a TrustBand logo strip) */
+  afterHero?: ReactNode;
   /* sections on the white page body */
   children: ReactNode;
   /* sections that sit on the closing gradient, above the logo strip + CTA */
@@ -35,6 +37,7 @@ export type IntegrationDetailProps = {
   /* "More ways to connect" strip (tool logos → Stadium tile) */
   moreWays?: { title: string; description: string };
   cta: {
+    caption?: string;
     title: ReactNode;
     description: ReactNode;
     primary: Cta;
@@ -46,6 +49,7 @@ export default function IntegrationDetail({
   hero,
   heroVisual,
   heroVisualWidth,
+  afterHero,
   children,
   closingSections,
   moreWays,
@@ -53,6 +57,7 @@ export default function IntegrationDetail({
 }: IntegrationDetailProps) {
   return (
     <ImpactPageShell
+      afterHero={afterHero}
       hero={
         <TeamHero
           eyebrow={hero.eyebrow}

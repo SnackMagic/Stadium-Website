@@ -20,17 +20,19 @@ export type FaqAccordionProps = {
   title: string;
   description?: string;
   items: FaqItem[];
+  /* inside a WhiteBox: drop the section's own side gutters */
+  flush?: boolean;
 };
 
 const OPEN_SHADOW =
   "shadow-[40px_40px_56.57px_-1.5px_rgba(0,0,0,0.11),21.98px_21.98px_31.09px_-1.31px_rgba(0,0,0,0.08),12.77px_12.77px_18.05px_-1.13px_rgba(0,0,0,0.06),7.8px_7.8px_11.03px_-0.94px_rgba(0,0,0,0.06),4.83px_4.83px_6.83px_-0.75px_rgba(0,0,0,0.05),2.9px_2.9px_4.11px_-0.56px_rgba(0,0,0,0.05),1.59px_1.59px_2.25px_-0.38px_rgba(0,0,0,0.05),0.67px_0.67px_0.95px_-0.19px_rgba(0,0,0,0.05)]";
 
-export default function FaqAccordion({ caption, title, description, items }: FaqAccordionProps) {
+export default function FaqAccordion({ caption, title, description, items, flush = false }: FaqAccordionProps) {
   const [open, setOpen] = useState<number | null>(0);
   const baseId = useId();
 
   return (
-    <section className="px-section-x-sm md:px-section-x-md lg:px-section-x-lg">
+    <section className={flush ? "" : "px-section-x-sm md:px-section-x-md lg:px-section-x-lg"}>
       <div className="mx-auto flex w-full max-w-content flex-col items-center gap-10">
         <SectionIntro caption={caption} title={title} description={description} />
 
