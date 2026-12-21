@@ -17,6 +17,7 @@ import holidayGuide from "@/public/menu/holiday-gift-guide.jpg";
 import anniversaryImg from "@/public/menu/blog-work-anniversary-messages.jpg";
 import internImg from "@/public/menu/blog-intern-gifts.jpg";
 import recognitionImg from "@/public/menu/blog-employee-recognition.jpg";
+import { blogUrl } from "@/app/lib/env-urls";
 
 type IconProps = { className?: string };
 
@@ -329,9 +330,9 @@ const LATEST = {
   image: holidayGuide,
 };
 const POPULAR: { title: string; href: string; image: StaticImageData }[] = [
-  { title: "Work Anniversary Messages", href: "https://www.bystadium.com/blog/work-anniversary-messages", image: anniversaryImg },
-  { title: "Intern Gifts", href: "https://www.bystadium.com/blog/gifts-for-interns", image: internImg },
-  { title: "Employee Recognition", href: "https://www.bystadium.com/blog/kudos-employee-recognition", image: recognitionImg },
+  { title: "Work Anniversary Messages", href: blogUrl("/blog/work-anniversary-messages"), image: anniversaryImg },
+  { title: "Intern Gifts", href: blogUrl("/blog/gifts-for-interns"), image: internImg },
+  { title: "Employee Recognition", href: blogUrl("/blog/kudos-employee-recognition"), image: recognitionImg },
 ];
 
 function RailEyebrow({ children }: { children: string }) {

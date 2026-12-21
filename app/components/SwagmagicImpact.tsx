@@ -1,6 +1,7 @@
 import StatsGrid from "@/app/components/common/StatsGrid";
 import statsPhoto from "@/public/swag/statCardBg.png";
 import avatar from "@/public/the-proof/customers/felicia-kentro.jpg";
+import { blogUrl } from "@/app/lib/env-urls";
 
 export default function SwagmagicImpact() {
   return (
@@ -20,7 +21,7 @@ export default function SwagmagicImpact() {
         authorImage: avatar,
         authorName: "Felicia Weigel",
         authorTitle: "Communications Manager, Kentro",
-        link: "https://www.bystadium.com/case-overview/kentro",
+        link: blogUrl("/case-overview/kentro"),
       }}
       rightTopStat={{
         title: "26,000+",

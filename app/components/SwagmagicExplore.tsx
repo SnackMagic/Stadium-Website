@@ -3,6 +3,7 @@ import vendorFitImage from "@/public/swag/resources/vendor-fit.jpg";
 import butcherboxImage from "@/public/swag/resources/butcherbox.jpg";
 import GradientBand from "./common/GradientBand";
 import Resources from "./common/Resources";
+import { blogUrl } from "@/app/lib/env-urls";
 
 const ITEMS = [
   {
@@ -11,7 +12,7 @@ const ITEMS = [
     title: "Swag they’ll reach for again",
     description:
       "Find ideas for new hires, events, and clients, with a framework for choosing what fits.",
-    url: "https://www.bystadium.com/blog/company-swag-ideas",
+    url: blogUrl("/blog/company-swag-ideas"),
     image: swagIdeasImage,
     imageAlt:
       "Company swag laid out around a sticker-covered Stadium box: hoodie, tumbler, backpack, cap, socks and snacks",
@@ -22,7 +23,7 @@ const ITEMS = [
     title: "Find your swag vendor fit",
     description:
       "Compare vendor types, ordering models, and inventory tools before you commit.",
-    url: "https://www.bystadium.com/blog/swag-vendors",
+    url: blogUrl("/blog/swag-vendors"),
     image: vendorFitImage,
     imageAlt:
       "An open Stadium gift box with a hoodie, tumbler, backpack, blanket and snacks spilling out",
@@ -33,7 +34,7 @@ const ITEMS = [
     title: "Fewer vendors. One swag program.",
     description:
       "See how ButcherBox brought swag orders and new-hire kits together, with brand assets in one place.",
-    url: "https://www.bystadium.com/case-overview/butcherbox",
+    url: blogUrl("/case-overview/butcherbox"),
     image: butcherboxImage,
     imageAlt: "The ButcherBox swag shop with branded notebook, cap, bottle and apparel",
   },

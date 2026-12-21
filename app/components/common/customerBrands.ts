@@ -11,13 +11,14 @@ import kentro from "@/public/the-proof/customers/logo-kentro.png";
 import keyfactor from "@/public/the-proof/customers/logo-keyfactor.png";
 import plansource from "@/public/the-proof/customers/logo-plansource.webp";
 import workato from "@/public/the-proof/customers/logo-workato.png";
+import { blogUrl } from "@/app/lib/env-urls";
 
 type Brand = { eyebrow: string; logo: StaticImageData; href: string };
 
 const brand = (eyebrow: string, logo: StaticImageData, slug: string): Brand => ({
   eyebrow,
   logo,
-  href: `https://www.bystadium.com/case-overview/${slug}`,
+  href: blogUrl(`/case-overview/${slug}`),
 });
 
 export const BRANDS = {

@@ -12,6 +12,7 @@ import cxImg from "@/public/menu-team-cx.png";
 import leadershipImg from "@/public/menu-team-leadership.png";
 import adminsImg from "@/public/menu-team-admins.png";
 import financeImg from "@/public/menu-team-finance.png";
+import { blogUrl } from "@/app/lib/env-urls";
 
 /* "Impact by Team" mega-menu — Figma 279:13122 (current source frame:
    the designer's rev of the code sync, re-synced 2026-06-11; team copy
@@ -303,7 +304,7 @@ export default function ImpactMenu() {
                 aspect="384 / 336"
                 title="One swag shop. More teams on board."
                 cta="Read the story"
-                href="https://www.bystadium.com/case-overview/isolved"
+                href={blogUrl("/case-overview/isolved")}
                 external
               />
             </div>

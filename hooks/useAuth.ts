@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { APP_URL } from "@/app/lib/env-urls";
 
 /* Auth status + profile for the marketing site, mirroring bystadium.com's header.
 
@@ -19,8 +20,8 @@ import { useSyncExternalStore } from "react";
    renders the right header instantly; it is re-verified on every page load.
    The access_token is only ever held in memory — never cached. */
 
-export const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL ?? "https://app.bystadium.com";
+/* Login domain follows NEXT_PUBLIC_STADIUM_ENV (see app/lib/env-urls.ts). */
+export { APP_URL };
 const SESSION_URL =
   process.env.NEXT_PUBLIC_AUTH_SESSION_URL ?? `${APP_URL}/api/auth/session`;
 const ACCOUNT_GRAPHQL_URL =

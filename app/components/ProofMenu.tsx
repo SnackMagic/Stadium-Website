@@ -7,6 +7,7 @@ import { externalLinkProps } from "@/app/lib/links";
 import { MenuShell, MenuRow, MenuContent, MenuFeaturePanel } from "@/app/components/MegaMenu";
 import { PLATFORM_ROUTES } from "@/app/components/impact/shared";
 import workatoImg from "@/public/menu/customer-workato.jpg";
+import { appUrl, blogUrl } from "@/app/lib/env-urls";
 
 type Item = { title: string; desc: string; href?: string };
 type Column = { label: string; href?: string; items: Item[] };
@@ -31,7 +32,7 @@ export const PROOF_COLUMNS: Column[] = [
   {
     label: "Social Proof",
     items: [
-      { title: "Case Studies", desc: "Real customer stories with measurable results.", href: "https://www.bystadium.com/case-studies" },
+      { title: "Case Studies", desc: "Real customer stories with measurable results.", href: blogUrl("/case-studies") },
       { title: "Reviews & Testimonials", desc: "What customers say about Stadium.", href: "/reviews" },
       { title: "Corporate Social Responsibility", desc: "Sustainability, ethical sourcing, and giving back.", href: PLATFORM_ROUTES.csr },
     ],
@@ -40,7 +41,7 @@ export const PROOF_COLUMNS: Column[] = [
     label: "Resources",
     items: [
       { title: "Learning Center", desc: "Articles, videos, webinars, and best practices.", href: "https://stadiumhq.notion.site/Stadium-Learning-Resource-Center-2b75247529b5837ebc4181e139d5b6b5" },
-      { title: "Guides & Templates", desc: "RFP templates, ROI calculators, and planning tools.", href: "https://app.bystadium.com/default/shops/templates/trending" },
+      { title: "Guides & Templates", desc: "RFP templates, ROI calculators, and planning tools.", href: appUrl("/default/shops/templates/trending") },
       { title: "Help Center", desc: "Documentation, FAQs, and product support.", href: "https://help.bystadium.com/hc/en-us" },
     ],
   },
@@ -119,7 +120,7 @@ export default function ProofMenu() {
           aspect="384 / 456"
           title="See how Workato brought employee milestones and customer appreciation together with Stadium Shops."
           cta="Read the story"
-          href="https://www.bystadium.com/case-overview/workato"
+          href={blogUrl("/case-overview/workato")}
           external
         />
       </MenuRow>

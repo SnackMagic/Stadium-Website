@@ -34,6 +34,7 @@ import feliciaPhoto from "@/public/the-proof/customers/felicia-kentro.jpg";
 import nataliePhoto from "@/public/testimonials/natalie.png";
 import YourStadiumTeam from "@/app/components/cards/the-proof/YourStadiumTeam";
 import VectorCard from "@/app/components/cards/VectorCard";
+import { blogUrl } from "@/app/lib/env-urls";
 
 /* /the-proof — Figma n9SjmDjzB1PeZAYJ5w43fr → 3815:4571. Mockups are 2×
    exports of the Figma frames (public/the-proof/). Customer-result image
@@ -169,7 +170,7 @@ export default function TheProofPage() {
             authorImage: shairaJavier,
             authorName: "Shaira J.",
             authorTitle: "Apollo",
-            link: "https://www.bystadium.com/case-overview/apollo",
+            link: blogUrl("/case-overview/apollo"),
           }}
           rightTopStat={{
             title: "100+",

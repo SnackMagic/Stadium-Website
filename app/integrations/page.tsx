@@ -16,6 +16,7 @@ import { FEATURED_INTEGRATIONS, INTEGRATIONS } from "@/app/data/integrationsDire
 import Workflow from "@/app/components/cards/integrations/Workflow";
 import workSlack from "@/public/integrations/work-slack.webp";
 import workExtension from "@/public/integrations/work-extension.webp";
+import { blogUrl } from "@/app/lib/env-urls";
 
 
 export const metadata: Metadata = seoMetadata("/integrations");
@@ -98,7 +99,7 @@ export default function IntegrationsPage() {
           quote="“Integrating our HRIS has been a huge help–all of the addresses are already loaded there. As soon as employees are added to UKG, they get an email to redeem their new hire kit. Automating onboarding gifting has been a huge win.”"
           attribution="Megan C., Global Employee Experience Specialist"
           logo={{ src: "/impact/overview/logos/keyfactor.svg", alt: "Keyfactor", width: 168, height: 24 }}
-          cta={{ label: "Read case study", href: "https://www.bystadium.com/case-overview/keyfactor" }}
+          cta={{ label: "Read case study", href: blogUrl("/case-overview/keyfactor") }}
           graphic={<Workflow alt="Automation flow: a new hire is added in UKG, a welcome kit is sent, and it is delivered before day one" />}
         />
 

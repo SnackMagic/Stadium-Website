@@ -6,6 +6,7 @@ import Resources, {
 import everflowImage from "@/public/recognition/resources/everflow.jpg";
 import businessCaseImage from "@/public/recognition/resources/business-case.jpg";
 import completeGuideImage from "@/public/recognition/resources/complete-guide.jpg";
+import { blogUrl } from "@/app/lib/env-urls";
 
 const ITEMS: ResourcesItem[] = [
   {
@@ -14,7 +15,7 @@ const ITEMS: ResourcesItem[] = [
     title: "How Everflow scaled recognition",
     description:
       "See how they cut admin time 80% while making recognition visible company-wide.",
-    url: "https://www.bystadium.com/case-overview/everflow",
+    url: blogUrl("/case-overview/everflow"),
     image: everflowImage,
     imageAlt:
       "Everflow’s Stadium kudos program: a recognition post with hashtags and a points summary",
@@ -25,7 +26,7 @@ const ITEMS: ResourcesItem[] = [
     title: "The business case for recognition",
     description:
       "See why recognized employees are 56% less likely to look for a new job.",
-    url: "https://www.bystadium.com/blog/benefits-of-employee-recognition",
+    url: blogUrl("/blog/benefits-of-employee-recognition"),
     image: businessCaseImage,
     imageAlt:
       "Illustration of an employee holding a phone showing a 10 kudos message, with a heart, star and thumbs-up",
@@ -35,7 +36,7 @@ const ITEMS: ResourcesItem[] = [
     captionColor: "#6b33db",
     title: "The complete guide to employee recognition",
     description: "Best practices, real examples, and tools to get it right.",
-    url: "https://www.bystadium.com/blog/employee-recognition",
+    url: blogUrl("/blog/employee-recognition"),
     image: completeGuideImage,
     imageAlt:
       "Illustration of three teammates exchanging kudos, gifts and reactions on their phones and laptops",

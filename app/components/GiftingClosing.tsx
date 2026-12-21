@@ -3,6 +3,7 @@ import statsPhoto from "@/public/gifting/stats/statLeftBg.png";
 import avatar from "@/public/gifting/stats/quote-avatar.jpg";
 import ClosingCTA from "./common/ClosingCTA";
 import StatsGrid from "./common/StatsGrid";
+import { blogUrl } from "@/app/lib/env-urls";
 
 export default function GiftingClosing() {
   return (
@@ -29,7 +30,7 @@ export default function GiftingClosing() {
           authorImage: avatar,
           authorName: "Michelle Diefenderfer.",
           authorTitle: "Workato",
-          link: "https://www.bystadium.com/case-overview/workato",
+          link: blogUrl("/case-overview/workato"),
         }}
         rightTopStat={{
           title: "450+",

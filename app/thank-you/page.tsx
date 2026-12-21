@@ -4,6 +4,7 @@ import Image from "next/image";
 import PageClose from "../components/PageClose";
 import SiteHeader from "../components/SiteHeader";
 import callBooked from "@/public/thank-you/call-booked.png";
+import { appUrl } from "@/app/lib/env-urls";
 
 /* /thank-you — recreated from https://www.bystadium.com/thank-you (measured
    live 2026-10-01 at 1440; no Figma frame). BookACallForm redirects here
@@ -71,7 +72,7 @@ export default function ThankYouPage() {
                 effortless recognition, swag, and gifting can be.
               </p>
               <a
-                href="https://app.bystadium.com/dashboard"
+                href={appUrl("/dashboard")}
                 data-animation="reveal"
                 className="mt-7 inline-flex h-button-h items-center justify-center rounded-button bg-grey-700 px-button-x font-sans text-button-primary uppercase text-grey-100 transition-all duration-200 hover:bg-grey-800 active:scale-[0.98]"
               >

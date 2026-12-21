@@ -2,6 +2,7 @@ import GradientBand from "@/app/components/common/GradientBand";
 import StatsGrid from "@/app/components/common/StatsGrid";
 import avatar from "@/public/snacks/sn2-avatar-butcherbox.jpg";
 import statsPhoto from "@/public/snacks/sn2-stats-photo.jpg";
+import { blogUrl } from "@/app/lib/env-urls";
 
 export default function SnackStats() {
   return (
@@ -27,7 +28,7 @@ export default function SnackStats() {
             authorName: "Philo-Marie White",
             authorTitle: "Sr. Specialist of Events & Experience",
             authorCompany: "ButcherBox",
-            link: "https://www.bystadium.com/case-overview/butcherbox",
+            link: blogUrl("/case-overview/butcherbox"),
           }}
           rightTopStat={{
             title: "1,700+",
