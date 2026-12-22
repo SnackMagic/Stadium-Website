@@ -16,6 +16,9 @@ import {
 } from "@/app/components/perks/PerksSections";
 import TrustBand from "@/app/components/TrustBand";
 
+/* UNPUBLISHED (not routed: private `_perks` folder, so /ways-to-engage/perks is a 404).
+   To publish: git mv app/ways-to-engage/_perks app/ways-to-engage/perks and restore the "Perks" group
+   in EngageMenu.tsx COLUMNS (+ its GROUP_WIPE entry). */
 export const metadata: Metadata = {
   title: "Stadium Perks — Rewards that keep paying out all year | Stadium",
   description:

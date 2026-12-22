@@ -243,16 +243,6 @@ export const COLUMNS: Group[][] = [
         { label: "Diversity, Equity, & Inclusion", Icon: I.smile, href: "/events#diversity-equity-inclusion" },
       ],
     },
-    {
-      label: "Perks",
-      href: "/ways-to-engage/perks",
-      items: [
-        { label: "How Perks Works", Icon: I.repeat, href: "/ways-to-engage/perks#how-it-works" },
-        { label: "What the Pass Unlocks", Icon: I.tag, href: "/ways-to-engage/perks#unlocks" },
-        { label: "The Perks App", Icon: I.send, href: "/ways-to-engage/perks#app" },
-        { label: "For Program Owners", Icon: I.users, href: "/ways-to-engage/perks#program-owners" },
-      ],
-    },
   ],
 ];
 
@@ -272,7 +262,6 @@ const GROUP_WIPE: Record<string, string> = {
   Snacks: "bg-[linear-gradient(270deg,#5b9bf8,#2178f5,#175fc0)]", // blue
   Gifting: "bg-[linear-gradient(270deg,#ffcb47,#ffb800,#e08a00)]", // amber
   Events: "bg-[linear-gradient(270deg,#ff8098,#ff5b77,#e11d48)]", // pink
-  Perks: "bg-[linear-gradient(270deg,#ffa24d,#ff7a1a,#e0580a)]", // orange
 };
 const SPECTRUM_WIPE =
   "bg-[linear-gradient(270deg,#8d12e7,#0b7afc,#ffb800,#ff5b77,#00c036)]";

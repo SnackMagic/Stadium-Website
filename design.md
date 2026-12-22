@@ -2610,3 +2610,5 @@ Figma n9SjmDjzB1PeZAYJ5w43fr → **7868:8638** ("Stadium Perks · Final page"). 
 **Left for later** — tablet/mobile Figma frames (page verified at 375/768/1440: no horizontal scroll), per-section scroll reveals beyond the shared `data-animation="reveal"`, Home Depot / Universal logos.
 
 **Licence note** — Remotion's company licence applies (teams of 4+), unchanged.
+
+> **Status update (2026-12-22):** `/ways-to-engage/perks` is **unpublished** (parked unrouted at `app/ways-to-engage/_perks`, menu group removed from `EngageMenu`). `/pricing` is the **classic** page again; the January V2 page is parked at `app/_pricing-v2`. `/pricing-classic` no longer exists (404) to avoid duplicate content.
