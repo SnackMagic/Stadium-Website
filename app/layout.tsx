@@ -4,7 +4,6 @@ import localFont from "next/font/local";
 import MarqueeGate from "./components/MarqueeGate";
 import RevealOnScroll from "./components/RevealOnScroll";
 import MotionToggle from "./components/MotionToggle";
-import MarkerFeedback from "./components/tracking/MarkerFeedback";
 import AnalyticsListeners from "./components/tracking/AnalyticsListeners";
 import ConsentManager from "./components/tracking/ConsentManager";
 import TrackingLoader from "./components/tracking/TrackingLoader";
@@ -236,7 +235,6 @@ export default function RootLayout({
         <TrackingLoader />
         <ConsentManager />
         <AnalyticsListeners />
-        <MarkerFeedback />
       </body>
     </html>
   );

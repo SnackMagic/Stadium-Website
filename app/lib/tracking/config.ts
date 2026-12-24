@@ -51,10 +51,6 @@ export const TRACKING = {
       Loads Osano + Zendesk in any mode; GTM, Clarity, HubSpot and all events
       stay off unless the deployment is staging/production on an allowed host. */
   widgetsPreview: process.env.NEXT_PUBLIC_WIDGETS_PREVIEW === "true",
-  /** Marker.io QA widget: development only — off on staging and production.
-      NEXT_PUBLIC_MARKER_ENABLED=true force-enables it (e.g. a design-review build). */
-  markerEnabled:
-    process.env.NEXT_PUBLIC_MARKER_ENABLED === "true" || env === "development",
   /** Dev aid: log every event to the console (as a dry run when inactive). */
   debug: process.env.NEXT_PUBLIC_TRACKING_DEBUG === "true",
 

@@ -23,6 +23,8 @@ import {
   X,
 } from "lucide-react";
 import { DemoTopics, LucideCheckbox, Segmented } from "./book-a-call/ExpandedFields";
+import { loadChiliPiper, openScheduler } from "./book-a-call/scheduler";
+import ErrorToast from "./common/ErrorToast";
 
 /* ==========================================================================
    1. ENVIRONMENT CONFIGURATION & MODE SWITCHER
@@ -57,8 +59,8 @@ const ENVIRONMENT_PROFILES = {
     GOOGLE_RECAPTCHA_SITEKEY: "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI",
     CHILI_PIPER_DOMAIN: "snackmagic",
     CHILI_PIPER_ROUTER: "test-inbound-router",
-    CHILI_PIPER_JS_URL: "",
     THANK_YOU_PAGE_URL: "/thank-you",
+    CALL_NOT_BOOKED_PAGE_URL: "/call-not-booked",
     IS_SIMULATED: true,
   },
   // 🟡 STADIUM / SNACKMAGIC STAGING (Extracted from repo load-secrets.js)
@@ -81,10 +83,9 @@ const ENVIRONMENT_PROFILES = {
       "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI",
     CHILI_PIPER_DOMAIN: "snackmagic",
     CHILI_PIPER_ROUTER: "test-inbound-router", // Actual staging router
-    CHILI_PIPER_JS_URL:
-      "https://snackmagic.chilipiper.com/concierge-js/cjs/concierge.js",
     THANK_YOU_PAGE_URL:
       process.env.NEXT_PUBLIC_THANK_YOU_PAGE_URL || "/thank-you", // local app/thank-you page
+    CALL_NOT_BOOKED_PAGE_URL: "/call-not-booked",
     IS_SIMULATED: false,
   },
   // 🔴 LIVE STADIUM PRODUCTION
@@ -107,10 +108,9 @@ const ENVIRONMENT_PROFILES = {
       "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI",
     CHILI_PIPER_DOMAIN: "snackmagic",
     CHILI_PIPER_ROUTER: "stadium_router", // Actual prod router
-    CHILI_PIPER_JS_URL:
-      "https://snackmagic.chilipiper.com/concierge-js/cjs/concierge.js",
     THANK_YOU_PAGE_URL:
       process.env.NEXT_PUBLIC_THANK_YOU_PAGE_URL || "/thank-you", // local app/thank-you page
+    CALL_NOT_BOOKED_PAGE_URL: "/call-not-booked",
     IS_SIMULATED: false,
   },
 };
@@ -319,15 +319,6 @@ export const getJsonCookie = (name: string) => {
   }
 };
 
-/* Third-party globals this form talks to (GA4 gtag, ChiliPiper concierge) */
-type ChiliPiperMethod = ((...args: unknown[]) => void) & { q?: unknown[][] };
-type ChiliPiperApi = Record<string, ChiliPiperMethod>;
-type StadiumWindow = Window & {
-  gtag?: (...args: unknown[]) => void;
-  ChiliPiper?: ChiliPiperApi;
-};
-const win = () => window as StadiumWindow;
-
 /* Kept under its old name so call sites don't change. Now pushes a named event
    to the dataLayer (read by GTM after consent) and strips personal data —
    name, email, phone and company never leave the form via analytics. */
@@ -336,69 +327,30 @@ export const gtagEvent = (eventName: string, params: Record<string, unknown> = {
 };
 
 /* ==========================================================================
-   4. CHILI PIPER SERVICE (With Simulation)
+   4. SCHEDULING — ./book-a-call/scheduler.ts (mock mode handled here)
    ========================================================================== */
-export const initChiliPiperScript = (callback?: () => void) => {
-  if (typeof window === "undefined" || ENV_CONFIG.IS_SIMULATED) {
-    callback?.();
-    return;
-  }
-  if (win().ChiliPiper) {
-    callback?.();
-    return;
-  }
-  const script = document.createElement("script");
-  script.src = ENV_CONFIG.CHILI_PIPER_JS_URL;
-  script.async = true;
-  script.onload = () => {
-    function q(a: string) {
-      return function (...args: unknown[]) {
-        const api = win().ChiliPiper!;
-        api[a].q = (api[a].q || []).concat([args]);
-      };
-    }
-    win().ChiliPiper =
-      win().ChiliPiper ||
-      "submit scheduling showCalendar submit widget bookMeeting"
-        .split(" ")
-        .reduce<ChiliPiperApi>((a, b) => {
-          a[b] = q(b);
-          return a;
-        }, {});
-    callback?.();
-  };
-  document.body.appendChild(script);
-};
-export const submitChiliPiperModal = (
+const openCalendar = (
   lead: Record<string, unknown>,
-  router: string,
-  options: { onSuccess: () => void; onClose: () => void; onError?: (err: unknown) => void }
+  onBooked: () => void,
+  onNotBooked: () => void
 ) => {
-  // In mock mode, simulate successful appointment booking
   if (ENV_CONFIG.IS_SIMULATED) {
     console.log("⚡️ [MOCK MODE] ChiliPiper trigger bypassed. Lead payload:", lead);
     const confirmed = window.confirm(
       "[MOCK CHILI-PIPER MODAL]\n\nSimulating calendar booking appointment...\n\nClick OK to simulate 'Call Booked' & redirect to Thank You page."
     );
-    if (confirmed) {
-      options.onSuccess();
-    } else {
-      options.onClose();
-    }
+    if (confirmed) onBooked();
+    else onNotBooked();
     return;
   }
-  if (typeof window !== "undefined" && win().ChiliPiper) {
-    win().ChiliPiper!.submit(ENV_CONFIG.CHILI_PIPER_DOMAIN, router, {
-      titleStyle: "Thanks! What time works best for a quick call?",
-      debug: ENV_CONFIG.ENVIRONMENT !== "production",
-      map: true,
-      trigger: "ThirdPartyForm",
-      lead,
-      ...options,
-    });
-  } else {
-    options.onSuccess();
-  }
+  void openScheduler({
+    domain: ENV_CONFIG.CHILI_PIPER_DOMAIN,
+    router: ENV_CONFIG.CHILI_PIPER_ROUTER,
+    debug: ENV_CONFIG.ENVIRONMENT !== "production",
+    lead,
+    onBooked,
+    onNotBooked,
+  });
 };
 
 /* ==========================================================================
@@ -440,12 +392,17 @@ export const submitToHubSpotAPI = async (
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      keepalive: true, // still sent if the page redirects right away
     });
-    return await res.json();
+    if (!res.ok) console.error("HubSpot refused the submission:", res.status);
   } catch (err) {
     console.error("HubSpot Submission Error:", err);
   }
 };
+const SUBMIT_TIMEOUT_MS = 20000;
+const RECAPTCHA_TIMEOUT_MS = 8000;
+const SUBMIT_ERROR = "Something went wrong. Please try again in a few minutes.";
+
 export const bookACallBackendApi = async (payload: Record<string, unknown>) => {
   if (ENV_CONFIG.IS_SIMULATED) {
     console.log("⚡️ [MOCK MODE] Stadium Backend API POST /users/query:", payload);
@@ -453,17 +410,15 @@ export const bookACallBackendApi = async (payload: Record<string, unknown>) => {
     await new Promise((r) => setTimeout(r, 300));
     return { success: true, signupRequired: false, mocked: true };
   }
-  try {
-    const res = await fetch(`${ENV_CONFIG.ORDER_SERVICE_API_URL}/users/query`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    return await res.json();
-  } catch (err) {
-    console.error("Stadium Book A Call API Error:", err);
-    return null;
-  }
+  /* Throws unless the server accepted the lead — the calendar must not open
+     otherwise. */
+  const res = await fetch(`${ENV_CONFIG.ORDER_SERVICE_API_URL}/users/query`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(SUBMIT_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`Book a call API answered ${res.status}`);
 };
 
 /* ==========================================================================
@@ -587,9 +542,11 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   const [showEmailWarning, setShowEmailWarning] = useState(false);
   const [isEmailTouched, setIsEmailTouched] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  /* A11Y-09: live status for submit progress / failure (WCAG 4.1.3) */
+  /* A11Y-09: live status for submit progress (WCAG 4.1.3); failure = toast */
   const [submitStatus, setSubmitStatus] = useState("");
   const [submitFailed, setSubmitFailed] = useState(false);
+  /* Stays set once the lead is saved, so it can't be sent twice */
+  const submittingRef = useRef(false);
 
   // Countries
   const [selectedCountry, setSelectedCountry] = useState(COUNTRIES[0]);
@@ -649,9 +606,18 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   // Determine GDPR country
   const isGdprCountry = GDPR_COUNTRIES_ISO.includes(selectedCountry?.iso);
 
+  // Back button from the next page restores this one with the calendar still up
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted && submittingRef.current) window.location.reload();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
   // Load ChiliPiper & Detect Geo on Mount
   useEffect(() => {
-    initChiliPiperScript();
+    if (!ENV_CONFIG.IS_SIMULATED) void loadChiliPiper();
     const geo = getJsonCookie("geo");
     if (geo?.country_code) {
       const match = COUNTRIES.find((c) => c.iso === geo.country_code);
@@ -787,6 +753,8 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   // Form Submission
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setIsLoading(true);
     setSubmitFailed(false);
     setSubmitStatus("Submitting your details…");
@@ -796,6 +764,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       setIsLoading(false);
+      submittingRef.current = false;
       // Move focus to the first invalid field (summary above is announced via role="alert")
       const order = Object.keys(FIELD_LABELS);
       const firstErrorField = order.find((k) => errors[k]) ?? Object.keys(errors)[0];
@@ -810,8 +779,12 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       const isTestEmail = isAutomationEmail(formValues.email.value);
       if (!isTestEmail && recaptchaRef.current) {
         try {
-          await recaptchaRef.current.executeAsync();
-          recaptchaRef.current.reset();
+          // A blocked reCAPTCHA never settles, so don't wait for it forever
+          await Promise.race([
+            recaptchaRef.current.executeAsync(),
+            new Promise((resolve) => setTimeout(resolve, RECAPTCHA_TIMEOUT_MS)),
+          ]);
+          recaptchaRef.current?.reset();
         } catch (captchaErr) {
           console.warn("reCAPTCHA validation skipped or failed:", captchaErr);
         }
@@ -884,7 +857,11 @@ export const BookACallForm: FC<BookACallFormProps> = ({
         offerings: formValues.offerings.value.join(", "),
       };
       delete trackedPayload.Other;
-      gtagEvent("book-a-call-form-submitted", trackedPayload);
+      try {
+        gtagEvent("book-a-call-form-submitted", trackedPayload);
+      } catch (trackErr) {
+        console.error("Tracking failed:", trackErr); // must not block the calendar
+      }
 
       // 6. Submit Full Lead to HubSpot Form API v3
       const hubspotMappedFields = Object.entries(BOOK_A_CALL_HUBSPOT_FORM_MAPPING)
@@ -920,21 +897,16 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       };
 
       setSubmitStatus("Details submitted. Loading scheduling options…");
-      submitChiliPiperModal(
-        analyticsPayload,
-        ENV_CONFIG.CHILI_PIPER_ROUTER,
-        {
-          onSuccess: onScheduleSuccess,
-          onClose: () => {
-            // Can redirect or leave user on page
-          },
-        }
-      );
+      openCalendar(analyticsPayload, onScheduleSuccess, () => {
+        window.location.href = ENV_CONFIG.CALL_NOT_BOOKED_PAGE_URL;
+      });
+      // The button stays busy: the visitor leaves this page from the calendar
     } catch (err) {
       console.error("Submission failed:", err);
+      submittingRef.current = false;
+      recaptchaRef.current?.reset();
       setSubmitStatus("");
       setSubmitFailed(true);
-    } finally {
       setIsLoading(false);
     }
   };
@@ -1005,17 +977,12 @@ export const BookACallForm: FC<BookACallFormProps> = ({
         data-clarity-mask="True"
         className="flex flex-1 flex-col gap-3.5"
       >
-        {/* Live region: progress + failure (WCAG 4.1.3) */}
+        {/* Live region: progress (WCAG 4.1.3) */}
         <p role="status" aria-live="polite" className="sr-only">
           {submitStatus}
         </p>
         {submitFailed && (
-          <p
-            role="alert"
-            className="rounded-lg border border-field-error bg-field-error-tint px-3.5 py-3 font-sans text-field text-field-error"
-          >
-            We couldn’t submit the form. Check your connection and try again.
-          </p>
+          <ErrorToast message={SUBMIT_ERROR} onClose={() => setSubmitFailed(false)} />
         )}
         {Object.keys(formErrors).length > 0 && (
           <div

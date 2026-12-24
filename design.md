@@ -2663,3 +2663,10 @@ Ten places that link the three new pages to existing ones. No new tokens.
 - Four columns × two rows (CSS grid, column-major), columns 1 / 1 / 1.15 / 1, column gap 24 → 32 (from 1440), row gap 56, link gap 12, 32 top, 64 bottom.
 - The row's hover arrow takes no layout width, so labels wrap less.
 - The grey sidebar is 300 wide in all three menus (`MENU_RAIL_WIDTH`) and the header paints it over the drawer's full height (`MENU_RAIL_BACKDROP`). Ways to Engage still drops its sidebar below `xl`.
+
+## Call not booked + booking errors (2026-12-25)
+
+- `/call-not-booked`: imported from https://dev.bystadium.com/call-not-booked. Same layout as `/thank-you`
+  (`components/PostBooking.tsx`), eyebrow in `text-accent-punch-text`. No new tokens.
+- Submit error: `components/common/ErrorToast.tsx`, bottom centre, 10s, field-error tokens.
+- The calendar opens only after `/users/query` accepts the lead (`components/book-a-call/scheduler.ts`).
