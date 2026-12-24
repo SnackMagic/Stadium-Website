@@ -3,7 +3,7 @@
    design groups its mosaics: green = Swag, yellow = Gifts, red = Snacks,
    blue + tasting kits = Hosted Experiences. */
 
-export type SectionId = "swag" | "gifts" | "snacks" | "experiences";
+export type SectionId = "swag" | "gifts" | "snacks" | "experiences" | "trade-shows" | "print";
 
 export type Product = {
   name: string;
@@ -21,6 +21,13 @@ export type Product = {
   decoMethods?: string[];
   /** Snacks: dietary tags — dark chips in the modal */
   dietary?: string[];
+  /** Trade Shows / Print: "Good for" line and option chips in the modal */
+  goodFor?: string;
+  options?: string[];
+  /** name printed on the tile */
+  label?: string;
+  /** a photo with no pop-up */
+  plain?: boolean;
 };
 
 /** A brand logo tile — or, when `logo` is omitted, a text tile (name + `stat`). */
@@ -43,6 +50,10 @@ export type SectionData = {
   noun: string;
   blurb: string;
   catalogHref: string;
+  /** a section with its own page: replaces "View {noun} catalog" with this label */
+  pageLabel?: string;
+  /** a fixed wall (the Figma columns) instead of the shuffled mosaic */
+  wall?: MosaicItem[][];
   products: Product[];
   /** logo brand cards (Swag / Gifts / Snacks) — Experiences has none */
   brands: Brand[];
@@ -78,7 +89,7 @@ const countriesFor = (sectionIndex: number): Country[] =>
   Array.from({ length: 9 }, (_, k) => COUNTRY_POOL[(sectionIndex * 4 + k) % COUNTRY_POOL.length]);
 
 /* Big-number cards — at most one per column ("where applicable"). */
-const STATS: Record<SectionId, Stat[]> = {
+const STATS: Record<Exclude<SectionId, "trade-shows" | "print">, Stat[]> = {
   swag: [
     { value: "26,000+", label: "styles to choose from" },
     { value: "760", label: "brands, 93,000+ colorways" },
@@ -122,6 +133,7 @@ const EXPERIENCE_EVENTS: Brand[] = [
   { name: "Essential Oils Virtual Class", stat: "Wellness" },
 ];
 
+import { PRINT_WALL, TRADE_WALL } from "./showData";
 import { EXPERIENCES_PRODUCTS, GIFTS_PRODUCTS, SNACKS_PRODUCTS, SWAG_PRODUCTS } from "./products";
 
 export const BOOK_A_CALL_HREF = "/book-a-call";
@@ -182,6 +194,38 @@ export const SECTIONS: SectionData[] = [
     events: EXPERIENCE_EVENTS,
     stats: STATS.experiences,
     countries: countriesFor(3),
+  },
+  {
+    id: "trade-shows",
+    tab: "Trade Shows",
+    tabShort: "Trade Shows",
+    title: "Trade Shows",
+    noun: "trade shows",
+    blurb: "Booth displays, banners, tents, table throws and giveaways, designed, made and shipped to the venue.",
+    catalogHref: "/trade-shows",
+    pageLabel: "See trade shows",
+    wall: TRADE_WALL,
+    products: [],
+    brands: [],
+    events: [],
+    stats: [],
+    countries: [],
+  },
+  {
+    id: "print",
+    tab: "Print",
+    tabShort: "Print",
+    title: "Print",
+    noun: "print",
+    blurb: "Business cards, brochures, direct mail, flyers, posters and stickers, printed and stocked for you.",
+    catalogHref: "/print",
+    pageLabel: "See print",
+    wall: PRINT_WALL,
+    products: [],
+    brands: [],
+    events: [],
+    stats: [],
+    countries: [],
   },
 ];
 
@@ -336,7 +380,8 @@ function specialSlots(slots: number, count: number, rand: () => number): number[
    card — in a random order with no two non-photo cards touching. Each column loops
    endlessly (marquee); the grid is exactly as tall as its shortest column's loop, so a card
    can never show twice on screen at once. */
-export function buildMosaicColumns(section: SectionData): MosaicColumn[] {
+export function buildMosaicColumns(section: SectionData, visible = MOSAIC_COLUMNS): MosaicColumn[] {
+  if (section.wall) return wallColumns(section.wall, visible);
   const seed = section.id.split("").reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
   const rand = mulberry32(seed);
   const photos = section.products.filter((p) => !p.diet);
@@ -393,6 +438,19 @@ export function buildMosaicColumns(section: SectionData): MosaicColumn[] {
       reverse: c % 2 === 1, // strict up / down alternation
       phase: 0,
     };
+  });
+}
+
+/* A fixed wall keeps every tile on screen at any width: its rows are dealt out over
+   however many columns show (all of them = the Figma columns as drawn). */
+function wallColumns(wall: MosaicItem[][], visible: number): MosaicColumn[] {
+  const n = Math.min(visible, wall.length);
+  const rows = Math.max(...wall.map((col) => col.length));
+  const flat = Array.from({ length: rows }, (_, r) => wall.flatMap((col) => col[r] ?? [])).flat();
+  return Array.from({ length: n }, (_, c) => {
+    const items = flat.filter((_, i) => i % n === c);
+    const loopRem = items.reduce((a, it) => a + it.h + GUTTER, 0);
+    return { items, duration: Math.round(loopRem / MOSAIC_SPEED), reverse: c % 2 === 1, phase: 0 };
   });
 }
 

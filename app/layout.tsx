@@ -186,6 +186,29 @@ export default function RootLayout({
           [data-motion="paused"] .catalog-hero-in {
             animation: none;
           }
+          /* Hero graphic cards (/perks collage): slide up + zoom + fade at first
+             paint; stagger via animation-delay on each card. */
+          @keyframes hero-card-in {
+            from {
+              opacity: 0;
+              transform: translateY(1.5rem) scale(0.94);
+            }
+            to {
+              opacity: 1;
+              transform: none;
+            }
+          }
+          .hero-card-in {
+            animation: hero-card-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .hero-card-in {
+              animation: none;
+            }
+          }
+          [data-motion="paused"] .hero-card-in {
+            animation: none;
+          }
           @media (scripting: none) {
             [data-animation="reveal"] {
               opacity: 1;

@@ -9,7 +9,7 @@
    button. One item open at a time; the first starts open. */
 
 import { Plus, X } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import SectionIntro from "./SectionIntro";
 
@@ -22,12 +22,14 @@ export type FaqAccordionProps = {
   items: FaqItem[];
   /* inside a WhiteBox: drop the section's own side gutters */
   flush?: boolean;
+  /* links under the stack (e.g. /perks "Already have a code? Activate it") */
+  footer?: ReactNode;
 };
 
 const OPEN_SHADOW =
   "shadow-[40px_40px_56.57px_-1.5px_rgba(0,0,0,0.11),21.98px_21.98px_31.09px_-1.31px_rgba(0,0,0,0.08),12.77px_12.77px_18.05px_-1.13px_rgba(0,0,0,0.06),7.8px_7.8px_11.03px_-0.94px_rgba(0,0,0,0.06),4.83px_4.83px_6.83px_-0.75px_rgba(0,0,0,0.05),2.9px_2.9px_4.11px_-0.56px_rgba(0,0,0,0.05),1.59px_1.59px_2.25px_-0.38px_rgba(0,0,0,0.05),0.67px_0.67px_0.95px_-0.19px_rgba(0,0,0,0.05)]";
 
-export default function FaqAccordion({ caption, title, description, items, flush = false }: FaqAccordionProps) {
+export default function FaqAccordion({ caption, title, description, items, flush = false, footer }: FaqAccordionProps) {
   const [open, setOpen] = useState<number | null>(0);
   const baseId = useId();
 
@@ -55,7 +57,7 @@ export default function FaqAccordion({ caption, title, description, items, flush
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpen(isOpen ? null : i)}
-                    className="flex w-full items-center justify-between gap-4 px-5 pb-[1.875rem] pt-7 text-left md:px-7"
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 pb-[1.875rem] pt-7 text-left md:px-7"
                   >
                     <span className="flex items-start gap-3 font-[family-name:var(--font-satoshi-medium)] text-[1.125rem] leading-[1.2] md:text-[1.25rem] md:leading-[1.04]">
                       <span className={isOpen ? "text-[#72757f]" : "text-[#72757f]"}>
@@ -88,6 +90,7 @@ export default function FaqAccordion({ caption, title, description, items, flush
             );
           })}
         </ul>
+        {footer}
       </div>
     </section>
   );

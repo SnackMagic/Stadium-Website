@@ -2,12 +2,14 @@
    (Figma e.g. "Explore all integrations" 4293:6057): #16171b r100, h40
    (system button height), px22, Overpass SemiBold 12 +1.16 uppercase white. */
 
-export type PillLinkProps = { label: string; href: string; className?: string; tone?: "dark" | "light" };
+export type PillLinkProps = { label: string; href: string; className?: string; tone?: "dark" | "light" | "muted" };
 
 const TONES = {
   dark: "bg-pricing-ink text-white shadow-button inset-shadow-button-dark hover:bg-[#2a2b30] focus-visible:outline-pricing-ink",
   /* white pill for the dark end of a gradient */
   light: "bg-white text-pricing-ink hover:bg-[#ececee] focus-visible:outline-white",
+  /* grey pill for a secondary action inside a white card (/perks "Log in") */
+  muted: "bg-pricing-cell text-pricing-ink hover:bg-[#e8e9ed] focus-visible:outline-pricing-ink",
 };
 
 export default function PillLink({ label, href, className = "", tone = "dark" }: PillLinkProps) {

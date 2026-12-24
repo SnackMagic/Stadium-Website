@@ -208,12 +208,10 @@
   --color-governance-tray: #e3e4e7; /* /impact/leadership hero · guardrails tray (GovernanceScene) */
   --color-governance-on: #111111; /* /impact/leadership hero · toggles on (near-black, Figma 211:16578) */
   --color-hero-muted: #919295; /* hero visuals · secondary text on white (Figma 2026-11-05 colour pass: finance, cx, office) */
-  /* /ways-to-engage/perks hero scene (Figma n9SjmDjzB1PeZAYJ5w43fr 7868:8679) */
-  --color-perks-line: #e6e6ea; /* unselected pass row border */
-  --color-perks-radio: #c9cacd; /* unselected radio ring */
-  --color-perks-best-bg: #f4f1ff; /* selected (best-fit) pass row fill */
-  --color-perks-best-ink: #5b2aa8; /* best-fit helper text */
-  --color-perks-tag-ink: #1e6b12; /* "AT CHECKOUT" tag text (fill = canvas-green) */
+  /* /perks (Figma n9SjmDjzB1PeZAYJ5w43fr 7963:9790) */
+  --color-perks-muted: #a8a8b8; /* captions + stat labels on the dark band */
+  --color-perks-check: #f4f1ff; /* mobile-app feature tick background */
+  --gradient-perks-photo: linear-gradient(to bottom, transparent 35%, rgb(0 0 0 / 0.85)); /* text scrim on photo tiles */
   --color-office-card: #e3e4e7; /* /impact/office-admins hero · location cards (Figma 128:25839) */
   --color-office-divider: #d1d2d6; /* /impact/office-admins hero · hairline inside location cards */
   --color-finance-card: #1f2021; /* /impact/finance hero · dark team cards + average strip (Figma 128:19017, 2026-11-05 colour pass) */
@@ -391,6 +389,13 @@
   --text-heading-xl--line-height: 1.08;
   --text-heading-xl--letter-spacing: -0.03125rem;
   --text-heading-xl--font-weight: 700;
+  --text-perks-stat: 5.5rem; /* 88 / 1.04 / −3px — /perks scale figures */
+  --text-perks-stat--line-height: 1.04;
+  --text-perks-stat--letter-spacing: -0.1875rem;
+  --text-perks-stat--font-weight: 700;
+  --text-perks-title: 1.6875rem; /* 27 / 30 — /perks card titles */
+  --text-perks-title--line-height: 1.875rem;
+  --text-perks-title--font-weight: 700;
   --text-pass-title: 1.5rem; /* 24/32 Satoshi Bold — pass card title */
   --text-pass-title--line-height: 2rem;
   --text-pass-title--font-weight: 700;

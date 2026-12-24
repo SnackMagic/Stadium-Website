@@ -1563,6 +1563,8 @@ Figma n9SjmDjzB1PeZAYJ5w43fr **5205:17055** (chosen of three: V1 Deal rail · V2
 
 Figma n9SjmDjzB1PeZAYJ5w43fr **5212:17243** (C1 of three static variations in "final designs": C2 alternating timeline 5212:17956, C3 journey canvas 5212:18669; desktop 1440 × 808, visual frame 5212:17955 = 592 × 441, the graphic cluster). `TeamHero background="canvas" visualLayout="aligned" visualMaxWidth="37rem"` — same alignment grid as /impact/marketing and /impact/sales (copy on the header logo edge, visual right edge on the Talk-to-sales edge, both top-aligned, equal padding around the 459-tall copy: 132 above / 133 below the row at 1440; row from `xl`, stacked at natural size below). Copy is unchanged from the Figma frame (eyebrow "Stadium for Customer Experience", "Build stronger customer relationships at every stage", …, CTAs "Talk to sales" / "Explore the platform").
 
+**Deal card text** (2026-12-24, replaces the Figma purple offer) — brand Satoshi 24/30 `pricing-ink`; 8px; offer Overpass SemiBold 16/24 `pricing-muted`; 4px; detail 14/20 `canvas-muted`. Phones: 17/22 · 14/20 · 12/18.
+
 **Tokens** — nothing new: `chip-surface`, `signal-green`, `canvas-green` / `canvas-check`, `canvas-muted` (#919295, timing labels), `grey-800`, `swag-grey`.
 
 **Visual** — `impact/GrowthStepsScene.tsx` (Remotion, 592 × 441, 30 fps) hosted by `impact/GrowthSteps.tsx` (same host behaviour as OpenSpatialCanvas). Stage-unit numbers. Five white tiles, 108 wide, gap 13, standing on y 368 with heights 176 / 224 / 272 / 320 / 368 (pad 8, r18, shadow `0 14 34 .36`): grey photo well (92 × h−74, r12, photo `cover`, `mix-blend-mode: multiply`) + a 50-high label block (timing caps 10 bold `canvas-muted`, name 12 semibold, caption 10 `swag-grey`). Stems 2 × 16 (white 55%) from each tile to the Stadium bar (y 384, 592 × 57, white r18, disc 32 with the sprinkle, "Stadium / Every moment on one customer record", green chip "Renewals up 12%").
@@ -2593,22 +2595,40 @@ Figma "Batch 3 image changes" (7565:8638) vs the live pages, heroes untouched. O
   per brand — Confetti plum/indigo/sapphire, Swagmagic Parsley green, Snackmagic Sapphire blue.
   No param / `stadium` / unknown = default purple. Case-insensitive; first value wins if repeated.
 
-## /ways-to-engage/perks — Stadium Perks (2026-12-22)
+## /catalog — Trade Shows and Print sections (2026-12-24)
 
-Figma n9SjmDjzB1PeZAYJ5w43fr → **7868:8638** ("Stadium Perks · Final page"). Built on `IntegrationDetail` (canvas hero + white sections on the 160 rhythm + `ImpactClosing`), files in `app/components/perks/`.
+Figma **7980:10258** / **7980:10355** + pop-ups. Fifth and sixth catalog sections, after Hosted Experiences; tiles, facts and pop-up copy in `components/catalog/showData.ts`. Same header, marquee mosaic, docked pills and product pop-up as the other sections; differences: fixed 8-column wall (rows re-dealt over fewer columns so no tile is hidden), "See trade shows / print" links to the page, pop-up adds "Good for" and "Options". The tab pill now has six tabs and scrolls sideways on phones. The "Event types" and "Teams" header chips are not drawn in Figma: they use the lists from the two pages.
 
-**Navigation** — `EngageMenu` `COLUMNS` gained a fifth group **Perks** (third column, under Events; orange accent wipe `#ffa24d → #ff7a1a → #e0580a`; items deep-link to `#how-it-works`, `#unlocks`, `#app`, `#program-owners`). The same data feeds the mobile accordion, so header, dropdown and mobile nav all update from one place.
+## /trade-shows and /print (2026-12-24)
 
-**Hero visual** — `PerkPassScene.tsx` (Remotion, stage **530 × 378** = the cluster of Figma 7868:8679: pass card 0,20 · 350 × 358 r20; unlocks card 342,0 · 188 × 308 r20; shadow `0 12 32`) hosted by `PerkPass.tsx` (copy of the OpenSpatialCanvas host: play-once intro, loop from frame 96, pause off-screen, reduced-motion still = frame 96). `visualMaxWidth="33.125rem"`. Timeline: 0–96 intro (card springs, rows stagger, 6-month row selects, leftover counts 0 → 38, ADD PASS pops, unlocks card lands, deals fade in); 96–396 loop (selection hops to 12 months and back, ADD PASS press, unlocks card lifts and its three deals light up in turn, both cards float on whole-cycle sines). Tokens added: `perks-line #e6e6ea`, `perks-radio #c9cacd`, `perks-best-bg #f4f1ff`, `perks-best-ink #5b2aa8`, `perks-tag-ink #1e6b12`.
+Figma n9SjmDjzB1PeZAYJ5w43fr → **7973:10069** (Trade Shows) and **7973:10685** (Print), 1440 only; FAQ answers 7975:10252 / 10298. Same structure and tokens as /perks. The catalog sections from the same Figma sections are on /catalog (above).
 
-**Brand strip** — the shared `TrustBand` marquee, now parameterised (`caption`, `logos`, `logoClassName`, `stripClassName`, `trackAlign`; defaults unchanged for the home page). Logos are pre-tinted `#6b6c71` SVGs in `public/perks/logos/` (Walt Disney World, Six Flags, SeaWorld, Avis, Target, Ford). Sources: Target and Ford from Simple Icons (CC0); the others from Wikipedia SVG files. Third-party trademarks: get brand-owner approval before launch. No Universal or Home Depot mark (no usable single-colour SVG found).
+**Shared** — `app/components/showcase/` (`HeroShot`, `PhotoCardTray`, `LabelTile`, `Galleries`: `Bento` / `Range` / `Moments`, `StatBand`, `FaqClosing`, layout classes); /perks uses `StatBand` and `FaqClosing` too. Hero = `TeamHero` charcoal + `HeroShot` with `.hero-card-in`. Business-card size diagram is HTML (stays legible on phones); other mock-ups are SVG in `public/cards/{trade-shows,print}`.
 
-**UI mock-ups as SVG** (`scripts/svg-cards.mjs`, group `perks`): `LeakBalance`, `LeakExpiring`, `LeakCheckout` (389 × 250), `PassCheckout` (1232 × 409), `AppPhone` (600 × 600), `OwnersStranded/Checkout/Shop/Codes` (536 × 74). Exported from the graphic frames; the ancestor page/tray rects that Figma adds were cut out before the script ran.
+**Responsive (no Figma frames)** — trays 1 → 2 → 3; bento 2-col below lg with the large tile spanning; range grid 2 → 4; finishes 2 → 4; card strips 2 → 3 → 6.
 
-**Shared components touched** — `FaqAccordion` gained `flush` (no section gutters inside a `WhiteBox`); `IntegrationDetail` `cta` accepts `caption`. FAQ answers 02–10 come from Page D (7851:8638).
+**Menu** — Figma **7975:10342**: four columns of two groups (Swag/Recognition, Gifting/Snacks, Hosted Experiences/Print, Trade Shows & Events/Stadium Perks); "Events" is renamed "Hosted Experiences"; the right rail shows from xl.
 
-**Left for later** — tablet/mobile Figma frames (page verified at 375/768/1440: no horizontal scroll), per-section scroll reveals beyond the shared `data-animation="reveal"`, Home Depot / Universal logos.
+**Before launch** — Figma marks most FAQ answers "Confirm with Sales" (all Print answers; Trade Shows 1–5 and 8). Metadata lives in the pages (no SEO sheet rows).
 
-**Licence note** — Remotion's company licence applies (teams of 4+), unchanged.
+## /perks — Stadium Perks (2026-12-24)
 
-> **Status update (2026-12-22):** `/ways-to-engage/perks` is **unpublished** (parked unrouted at `app/ways-to-engage/_perks`, menu group removed from `EngageMenu`). `/pricing` is the **classic** page again; the January V2 page is parked at `app/_pricing-v2`. `/pricing-classic` no longer exists (404) to avoid duplicate content.
+Figma n9SjmDjzB1PeZAYJ5w43fr → **7963:9790** (final page, 1440 only), tab listings 7963:10295, FAQ answers 7963:10632, logo sheet 7968:10047. Replaces the earlier "leftover points" page. `/pricing` stays the classic page; V2 is parked at `app/_pricing-v2`.
+
+**Page** (`app/perks/page.tsx`, `app/components/perks/`): `TeamHero` (new `charcoal` background, aligned visual = `HeroCollage` of `PhotoTile`s, static) → `TrustBand` (11 logos, strip 67) → `DealsWall` → `PerksYear` → `PerksScale` → `PerksApp` → `PerksWays` (`#passes`) → `PerksHr` (`VariableCardGrid`) → `WhiteBox` + `FaqAccordion` (new `footer` prop) on `ImpactClosing`.
+
+**Hero motion** — `.hero-card-in` (inline in `app/layout.tsx`): 24px rise, 0.94 → 1 zoom, fade, 0.9s ease-out-expo; delays 150 / 270 / 390 / 510ms. Off for reduced motion and Pause animations.
+
+**Deals wall** — 10 chips (All + 9 categories), 16 cards each, data in `deals.ts`. Chips deep-link (`/perks#travel`). No auto-advance; panels fade with `teams-panel-in`.
+
+**Tokens** — `perks-muted #a8a8b8`, `perks-check #f4f1ff`, `--gradient-perks-photo`, `text-perks-stat` 88, `text-perks-title` 27/30. Width is `max-w-content` 1260 (Figma 1280).
+
+**Responsive (no Figma frames; our rules)** — hero stacks below xl, collage stays 2 columns; chips scroll sideways below md; deal grid 2 → 3 → 4 with 8 cards + "Show all" below md; seasons 1 → 2 → 4; app and checkout graphics are zoomed on phones.
+
+**Assets** — `public/perks/` (deal photos 600×372 webp, tiles, logos), UI mock-ups as SVG in `public/cards/perks/`.
+
+**Navigation** — `EngageMenu` column 3 gained **Stadium Perks** (under Events): Employee Discounts `/perks#deals`, Passes for Your Team `/perks#passes`, Activate a Pass `PERKS_ACTIVATE_URL` (`app/lib/links.ts`).
+
+**SEO** — no row in the SEO sheet yet, so metadata + FAQPage JSON-LD live in the page.
+
+**Before launch** — brand-owner approval for logos, photo licences, offer/price sign-off; the headline says "up to 50%" while some offers list higher.

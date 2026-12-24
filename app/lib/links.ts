@@ -3,3 +3,6 @@ export const isExternalHref = (href?: string) => !!href && /^https?:\/\//i.test(
 
 export const externalLinkProps = (href?: string) =>
   isExternalHref(href) ? ({ target: "_blank", rel: "noopener noreferrer" } as const) : {};
+
+/* The Stadium Perks partner site, where recipients register their pass code. */
+export const PERKS_ACTIVATE_URL = "https://bystadium.accessperks.com/";

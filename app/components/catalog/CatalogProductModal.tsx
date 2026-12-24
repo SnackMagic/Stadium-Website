@@ -116,6 +116,24 @@ export default function CatalogProductModal({
             <div className="h-px w-full bg-grey-200" />
             <p className="font-sans text-body-md text-grey-700 lg:text-catalog-body">{product.description}</p>
 
+            {product.goodFor && (
+              <div className="flex flex-col gap-1.5">
+                <p className="font-sans text-[0.6875rem] font-bold uppercase leading-4 tracking-[0.1rem] text-black/50">Good for</p>
+                <p className="font-display text-[1.25rem] leading-[1.2] tracking-[-0.0187rem] text-black">{product.goodFor}</p>
+              </div>
+            )}
+            {product.options && (
+              <div className="flex flex-col gap-3">
+                <p className="font-sans text-[0.6875rem] font-bold uppercase leading-4 tracking-[0.1rem] text-black/50">Options</p>
+                <ul className="flex flex-wrap gap-2">
+                  {product.options.map((o) => (
+                    <li key={o} className="inline-flex items-center rounded-full border border-black/15 px-3.5 py-2 font-sans text-[0.8125rem] font-semibold leading-none text-black">
+                      {o}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {product.brand && (
               <div className="flex flex-col gap-1.5">
                 <p className="font-sans text-[0.6875rem] font-bold uppercase leading-4 tracking-[0.1rem] text-black/50">Brand</p>
@@ -166,14 +184,13 @@ export default function CatalogProductModal({
             </a>
             <a
               href={section.catalogHref}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...(section.pageLabel ? {} : { target: "_blank", rel: "noopener noreferrer" })}
               className="inline-flex h-[3.75rem] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-black px-6 font-sans text-catalog-button-lg uppercase text-black transition-all duration-200 hover:bg-black hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black "
             >
               <span className="[text-box-edge:cap_alphabetic] [text-box-trim:trim-both]">
-                View {section.noun} catalog
+                {section.pageLabel ?? `View ${section.noun} catalog`}
               </span>
-              <ArrowUpRight aria-hidden className="size-[1.125rem]" strokeWidth={2} />
+              {!section.pageLabel && <ArrowUpRight aria-hidden className="size-[1.125rem]" strokeWidth={2} />}
             </a>
           </div>
         </div>

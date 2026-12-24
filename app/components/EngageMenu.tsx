@@ -18,6 +18,7 @@ import anniversaryImg from "@/public/menu/blog-work-anniversary-messages.jpg";
 import internImg from "@/public/menu/blog-intern-gifts.jpg";
 import recognitionImg from "@/public/menu/blog-employee-recognition.jpg";
 import { blogUrl } from "@/app/lib/env-urls";
+import { PERKS_ACTIVATE_URL } from "@/app/lib/links";
 
 type IconProps = { className?: string };
 
@@ -167,6 +168,70 @@ const I = {
       <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
     </svg>
   ),
+  ticket: (p: IconProps) => (
+    <svg {...iconBase(p.className)}>
+      <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+      <path d="M13 5v2" />
+      <path d="M13 17v2" />
+      <path d="M13 11v2" />
+    </svg>
+  ),
+  presentation: (p: IconProps) => (
+    <svg {...iconBase(p.className)}>
+      <path d="M2 3h20" />
+      <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" />
+      <path d="m7 21 5-5 5 5" />
+    </svg>
+  ),
+  flag: (p: IconProps) => (
+    <svg {...iconBase(p.className)}>
+      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+      <path d="M4 22v-7" />
+    </svg>
+  ),
+  tent: (p: IconProps) => (
+    <svg {...iconBase(p.className)}>
+      <path d="M19 20 12 4 5 20" />
+      <path d="m9 20 3-6 3 6" />
+      <path d="M2 20h20" />
+    </svg>
+  ),
+  table: (p: IconProps) => (
+    <svg {...iconBase(p.className)}>
+      <path d="M3 7h18" />
+      <path d="M6 7v13" />
+      <path d="M18 7v13" />
+      <path d="M6 13h12" />
+    </svg>
+  ),
+  idCard: (p: IconProps) => (
+    <svg {...iconBase(p.className)}>
+      <rect width="20" height="14" x="2" y="5" rx="2" />
+      <circle cx="8" cy="11" r="2" />
+      <path d="M5 16c.6-1.4 1.700-2 3-2s2.400.6 3 2" />
+      <path d="M14 10h4" />
+      <path d="M14 14h4" />
+    </svg>
+  ),
+  book: (p: IconProps) => (
+    <svg {...iconBase(p.className)}>
+      <path d="M12 7v14" />
+      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+    </svg>
+  ),
+  mail: (p: IconProps) => (
+    <svg {...iconBase(p.className)}>
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="m22 7-8.970 5.700a1.940 1.940 0 0 1-2.060 0L2 7" />
+    </svg>
+  ),
+  image: (p: IconProps) => (
+    <svg {...iconBase(p.className)}>
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+    </svg>
+  ),
   store: (p: IconProps) => (
     <svg {...iconBase(p.className)}>
       <path d="M4 9V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v4" />
@@ -186,16 +251,6 @@ type Group = { label: string; accent?: boolean; href?: string; items: Item[] };
 export const COLUMNS: Group[][] = [
   [
     {
-      label: "Recognition",
-      accent: true,
-      href: "/recognition",
-      items: [
-        { label: "Kudos Programs", Icon: I.heart, href: "/recognition#kudos" },
-        { label: "Milestone Programs", Icon: I.award, href: "/recognition#milestones" },
-        { label: "Rewards & Incentives", Icon: I.star, href: "/recognition#incentives" },
-      ],
-    },
-    {
       label: "Swag",
       href: "/swag",
       items: [
@@ -207,16 +262,18 @@ export const COLUMNS: Group[][] = [
         { label: "Swag Storage", Icon: I.archive, href: "/swag#swag-storage" },
       ],
     },
-  ],
-  [
     {
-      label: "Snacks",
-      href: "/snacks",
+      label: "Recognition",
+      accent: true,
+      href: "/recognition",
       items: [
-        { label: "Build-Your-Own Boxes", Icon: I.coffee, href: "/snacks#build-your-own-boxes" },
-        { label: "Curated Boxes", Icon: I.sparkles, href: "/snacks#curated-boxes" },
+        { label: "Kudos Programs", Icon: I.heart, href: "/recognition#kudos" },
+        { label: "Milestone Programs", Icon: I.award, href: "/recognition#milestones" },
+        { label: "Rewards & Incentives", Icon: I.star, href: "/recognition#incentives" },
       ],
     },
+  ],
+  [
     {
       label: "Gifting",
       href: "/gifting",
@@ -229,10 +286,18 @@ export const COLUMNS: Group[][] = [
         { label: "Gift Shops", Icon: I.store, href: "/gifting#gift-stores" },
       ],
     },
+    {
+      label: "Snacks",
+      href: "/snacks",
+      items: [
+        { label: "Build-Your-Own Boxes", Icon: I.coffee, href: "/snacks#build-your-own-boxes" },
+        { label: "Curated Boxes", Icon: I.sparkles, href: "/snacks#curated-boxes" },
+      ],
+    },
   ],
   [
     {
-      label: "Events",
+      label: "Hosted Experiences",
       href: "/events",
       items: [
         { label: "Team Building", Icon: I.users, href: "/events#team-building" },
@@ -241,6 +306,38 @@ export const COLUMNS: Group[][] = [
         { label: "Employee Onboarding", Icon: I.globe, href: "/events#employee-onboarding" },
         { label: "Learning & Development", Icon: I.calendar, href: "/events#learning-development" },
         { label: "Diversity, Equity, & Inclusion", Icon: I.smile, href: "/events#diversity-equity-inclusion" },
+      ],
+    },
+    {
+      label: "Print",
+      href: "/print",
+      items: [
+        { label: "Business Cards", Icon: I.idCard, href: "/print#business-cards" },
+        { label: "Brochures & Booklets", Icon: I.book, href: "/print#brochures" },
+        { label: "Direct Mail", Icon: I.mail, href: "/print#direct-mail" },
+        { label: "Flyers, Posters & Stickers", Icon: I.image, href: "/print#flyers" },
+      ],
+    },
+  ],
+  [
+    {
+      label: "Trade Shows & Events",
+      href: "/trade-shows",
+      items: [
+        { label: "Booth Displays", Icon: I.presentation, href: "/trade-shows#booth-displays" },
+        { label: "Banners & Signage", Icon: I.flag, href: "/trade-shows#banners-signage" },
+        { label: "Tents & Flags", Icon: I.tent, href: "/trade-shows#tents" },
+        { label: "Table Throws", Icon: I.table, href: "/trade-shows#table-throws" },
+        { label: "Event Giveaways", Icon: I.bag, href: "/trade-shows#giveaways" },
+      ],
+    },
+    {
+      label: "Stadium Perks",
+      href: "/perks",
+      items: [
+        { label: "Employee Discounts", Icon: I.tag, href: "/perks#deals" },
+        { label: "Passes for Your Team", Icon: I.users, href: "/perks#passes" },
+        { label: "Activate a Pass", Icon: I.ticket, href: PERKS_ACTIVATE_URL },
       ],
     },
   ],
@@ -261,7 +358,10 @@ const GROUP_WIPE: Record<string, string> = {
   Swag: "bg-[linear-gradient(270deg,#00c036,#03ba4f,#10995a)]", // green
   Snacks: "bg-[linear-gradient(270deg,#5b9bf8,#2178f5,#175fc0)]", // blue
   Gifting: "bg-[linear-gradient(270deg,#ffcb47,#ffb800,#e08a00)]", // amber
-  Events: "bg-[linear-gradient(270deg,#ff8098,#ff5b77,#e11d48)]", // pink
+  "Hosted Experiences": "bg-[linear-gradient(270deg,#ff8098,#ff5b77,#e11d48)]", // pink
+  "Stadium Perks": "bg-[linear-gradient(270deg,#ffa24d,#ff7a1a,#e0580a)]", // orange
+  Print: "bg-[linear-gradient(270deg,#2dd4bf,#0d9488,#0f766e)]", // teal
+  "Trade Shows & Events": "bg-[linear-gradient(270deg,#818cf8,#4f46e5,#4338ca)]", // indigo
 };
 const SPECTRUM_WIPE =
   "bg-[linear-gradient(270deg,#8d12e7,#0b7afc,#ffb800,#ff5b77,#00c036)]";
@@ -271,9 +371,9 @@ const SPECTRUM_WIPE =
 function GroupBlock({ group, minRow = false }: { group: Group; minRow?: boolean }) {
   const wipe = GROUP_WIPE[group.label] ?? SPECTRUM_WIPE;
   return (
-    /* minRow = first group of a two-group column: fixed 149px tall so the
-       second group (Swag / Gifting) top-aligns across columns (Figma 2:75437) */
-    <div className={`group/col flex flex-col gap-4 ${minRow ? "min-h-[9.3125rem]" : ""}`}>
+    /* minRow = first group of a two-group column: fixed 272px tall so the
+       second row top-aligns across columns (Figma 7975:10342) */
+    <div className={`group/col flex flex-col gap-4 ${minRow ? "min-h-[17rem]" : ""}`}>
       <a
         href={group.href ?? "#"}
         aria-label={`View all ${group.label}`}
@@ -292,6 +392,7 @@ function GroupBlock({ group, minRow = false }: { group: Group; minRow?: boolean 
           <li key={label}>
             <a
               href={href ?? "#"}
+              {...externalLinkProps(href)}
               className="engage-row flex h-7 items-start gap-3 font-sans text-[0.875rem] font-normal leading-5 text-grey-600"
             >
               <span className="flex size-5 shrink-0 items-center justify-center">
@@ -334,7 +435,7 @@ function RailEyebrow({ children }: { children: string }) {
 
 function RightRail() {
   return (
-    <div className="flex w-[18.75rem] shrink-0 flex-col gap-8 self-stretch bg-[#f2f2f2] px-6 py-8">
+    <div className="flex w-[16.25rem] shrink-0 flex-col gap-8 max-xl:hidden self-stretch bg-[#f2f2f2] px-6 py-8">
       {/* Latest block */}
       <div className="flex flex-col gap-5">
         <RailEyebrow>Latest at Stadium</RailEyebrow>
@@ -386,11 +487,11 @@ export default function EngageMenu() {
   return (
     <div className="mx-auto w-full max-w-section">
       {/* container: gap 45 (main ↔ rail), 120 side padding */}
-      <div className="flex gap-[2.8125rem] px-section-x-lg">
-        {/* main: three 255px columns @ 45 gutter, 32 top/bottom pad */}
-        <div className="flex flex-1 items-start gap-[2.8125rem] py-8">
+      <div className="flex gap-6 px-6 xl:px-16">
+        {/* main: four equal columns, 32 top/bottom pad */}
+        <div className="grid min-w-0 flex-1 grid-cols-4 items-start gap-5 py-8">
           {COLUMNS.map((groups, i) => (
-            <div key={i} className="flex w-[15.9375rem] shrink-0 flex-col gap-[2.8125rem]">
+            <div key={i} className="flex min-w-0 flex-col gap-[2.8125rem]">
               {groups.map((group, gi) => (
                 <GroupBlock
                   key={group.label}

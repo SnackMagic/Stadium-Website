@@ -1,376 +1,167 @@
-/* /ways-to-engage/perks body sections — Figma n9SjmDjzB1PeZAYJ5w43fr
-   "Stadium Perks · Final page" 7868:8638 (S3 leak 7869:8801 · S4 pass 8802 ·
-   S5 steps 8803 · S6 unlocks 8804 · S7 app 8805 · S8 owners 8806 · S9 platform
-   8807). Section header = shared SectionIntro; every tray is the site's
-   #f2f2f2 r32 p16 / white r24 card pattern. UI mock-ups are SVG cards exported
-   from Figma (public/cards/perks, scripts/svg-cards.mjs). */
+/* /perks body sections below the deals wall — Figma n9SjmDjzB1PeZAYJ5w43fr
+   7963:9790: all year (9930) · scale (7968:10032) · mobile app (9939) · two
+   ways (10009) · for HR (7967:10670). UI mock-ups are SVG cards exported from
+   Figma (public/cards/perks, scripts/svg-cards.mjs). */
 
-import SectionIntro from "@/app/components/common/SectionIntro";
+import Image from "next/image";
+
 import VectorCard from "@/app/components/cards/VectorCard";
+import AppDeals from "@/app/components/cards/perks/AppDeals";
+import PillLink from "@/app/components/common/PillLink";
+import { CARD, INNER, SECTION, TRAY } from "@/app/components/showcase/styles";
+import StatBand from "@/app/components/showcase/StatBand";
+import SectionIntro from "@/app/components/common/SectionIntro";
 import VariableCardGrid from "@/app/components/common/VariableCardGrid";
+import { appUrl } from "@/app/lib/env-urls";
+import winter from "@/public/perks/tiles/season-4.webp";
+import fall from "@/public/perks/tiles/season-3.webp";
+import summer from "@/public/perks/tiles/season-2.webp";
+import spring from "@/public/perks/tiles/season-1.webp";
+import team from "@/public/perks/team.webp";
 
-const SECTION = "scroll-mt-20 px-section-x-sm md:px-section-x-md lg:px-section-x-lg";
-const INNER = "mx-auto flex w-full max-w-content flex-col items-center gap-10";
-const TRAY = "w-full rounded-[2rem] bg-pricing-cell p-4";
-const CARD = "rounded-[1.5rem] bg-white shadow-[0px_3px_6px_0px_rgba(0,0,0,0.06)]";
-const CARD_TITLE =
-  "font-display text-[1.5625rem] font-bold leading-[1.04] tracking-[-0.01875rem] text-swag-ink";
-const CARD_BODY = "font-sans text-[1.125rem] leading-[1.48] text-swag-grey";
+import PhotoTile from "./PhotoTile";
 
-/* ───────── S3 · The leak ───────── */
-export function PerksLeak() {
+/* ───────── One pass, all year ───────── */
+const SEASONS = [
+  { image: spring, alt: "A hotel pool framed by trees", moment: "SPRING · A long weekend", offer: "Up to $87 off", where: "A night in an Orlando hotel" },
+  { image: summer, alt: "A roller coaster against a blue sky", moment: "SUMMER · The park trip", offer: "$13 average savings", where: "Dollywood tickets" },
+  { image: fall, alt: "Autumn trees seen from a car window", moment: "FALL · The foliage drive", offer: "35% average savings", where: "Budget car rental" },
+  { image: winter, alt: "Friends eating together at home", moment: "WINTER · Game day at home", offer: "$20 off $100", where: "A first Goldbelly order" },
+];
+
+export function PerksYear() {
   return (
-    <VariableCardGrid
-      caption="Where reward value gets lost"
-      captionColor="#16171b"
-      title="Every redemption leaves a few points behind"
-      description="A recipient picks a reward and has a small balance left. Nothing in the catalog costs that little, so the points sit in the wallet. So does the budget you funded."
-      gridColumns={3}
-      items={[
-        {
-          graphic: (
-            <VectorCard
-              src="/cards/perks/LeakBalance.svg"
-              alt="A wallet showing a 38 point balance with every reward item out of reach"
-              width={390}
-              height={250}
-            />
-          ),
-          title: "A balance too small to spend",
-          description: "After a redemption a few points remain. Nothing in the shop costs that little.",
-        },
-        {
-          graphic: (
-            <VectorCard
-              src="/cards/perks/LeakExpiring.svg"
-              alt="A points balance of 38 pts marked expiring soon"
-              width={390}
-              height={250}
-            />
-          ),
-          title: "Points that sit until they expire",
-          description: "Unspent balances stay in the wallet. So does the budget behind them.",
-        },
-        {
-          graphic: (
-            <VectorCard
-              src="/cards/perks/LeakCheckout.svg"
-              alt="An order confirmation with 38 points left and nothing to spend them on"
-              width={390}
-              height={250}
-            />
-          ),
-          title: "A checkout with nothing left to do",
-          description: "The order is placed and the balance is stuck. The recipient has no next step.",
-        },
+    <section className={SECTION}>
+      <div className={INNER}>
+        <SectionIntro caption="One pass, all year" title="There's always something to use it on" />
+        <div data-animation="reveal" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {SEASONS.map((s) => (
+            <PhotoTile key={s.moment} {...s} className="h-[20rem] lg:h-[26.25rem]" sizes="(min-width: 1024px) 19rem, (min-width: 640px) 46vw, 92vw" />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────── Wherever they are ───────── */
+export function PerksScale() {
+  return (
+    <StatBand
+      eyebrow="Wherever they are"
+      title="One pass, almost everywhere"
+      stats={[
+        { value: "1.5M+", label: "places to save" },
+        { value: "186", label: "countries" },
+        { value: "850K", label: "hotels worldwide" },
       ]}
     />
   );
 }
 
-/* ───────── S4 · The pass ───────── */
-const PASS_FEATURES = [
-  {
-    title: "Best-fit pass pre-selected",
-    body: "Stadium recommends the pass their balance covers best. They can pick any of the three.",
-  },
-  {
-    title: "Points deducted in one tap",
-    body: "If their points cover part of a pass, they pay the rest. Nothing else to set up.",
-  },
-  {
-    title: "Code delivered by email",
-    body: "A unique code arrives after checkout. The pass starts when they register it.",
-  },
+/* ───────── The mobile app ───────── */
+const APP_FEATURES = [
+  { title: "Deals nearby", body: "The app shows dining, shopping, and entertainment deals close to where they are." },
+  { title: "Location alerts", body: "A notification pops up when they're near a participating spot." },
+  { title: "App-only offers", body: "Some deals are only available in the app." },
 ];
 
-export function PerksPass() {
+export function PerksApp() {
   return (
     <section className={SECTION}>
-      <div className={INNER}>
-        <SectionIntro
-          caption="The Perk Pass"
-          title="Leftover points become a Stadium Pass at checkout"
-          description="Recipients see three passes: 3, 6 and 12 months. Stadium recommends the one their balance covers best, and they can pick any of the three. If their points cover part of a pass, they pay the rest."
-        />
-        <div data-animation="reveal" className={TRAY}>
-          <div className="flex flex-col gap-8 rounded-[1.5rem] bg-white p-2 pb-8 shadow-[0px_3px_6px_0px_rgba(0,0,0,0.06)]">
-            <div className="overflow-hidden rounded-[1.25rem]">
-              <VectorCard
-                src="/cards/perks/PassCheckout.svg"
-                alt="The Add a Perk Pass checkout panel: 3, 6 and 12 month passes with the 6-month best fit selected and 38 leftover points applied"
-                width={1232}
-                height={409}
-              />
-            </div>
-            <ul role="list" className="grid gap-8 px-5 md:grid-cols-3 md:gap-12 md:px-8">
-              {PASS_FEATURES.map((f) => (
-                <li key={f.title} className="flex flex-col gap-3">
-                  <h3 className="font-display text-[1.25rem] font-bold leading-[1.2] text-swag-ink md:text-[1.5rem]">
-                    {f.title}
-                  </h3>
-                  <p className="font-sans text-[1rem] leading-[1.6] text-swag-grey md:text-[1.125rem]">{f.body}</p>
+      <div className={`mx-auto w-full max-w-content ${TRAY}`}>
+        <div className={`grid grid-cols-1 items-center gap-2 p-2 lg:grid-cols-2 ${CARD}`}>
+          <div className="flex flex-col gap-8 px-4 py-8 md:px-10 lg:px-14 lg:py-14">
+            <SectionIntro
+              align="left"
+              caption="The mobile app"
+              title="Deals that show up where they are"
+              description="Pass holders can use the My Deals app to find savings wherever they are, at home or on the road."
+            />
+            <ul data-animation="reveal" className="flex flex-col gap-4">
+              {APP_FEATURES.map((f) => (
+                <li key={f.title} className="flex gap-3">
+                  <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full bg-perks-check text-[0.8125rem] font-bold leading-none text-accent-lilac">✓</span>
+                  <div className="flex flex-col gap-1">
+                    <h3 className="font-sans text-[1.0625rem] font-semibold leading-5 text-pricing-ink">{f.title}</h3>
+                    <p className="font-sans text-[1rem] leading-[1.45] text-swag-grey">{f.body}</p>
+                  </div>
                 </li>
               ))}
             </ul>
           </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────── S5 · How it works ───────── */
-const STEPS = [
-  { n: "01", title: "Earn", body: "Someone is recognized and receives points." },
-  { n: "02", title: "Redeem", body: "They pick a reward from your shop." },
-  { n: "03", title: "Add a pass", body: "The balance left over goes toward a Perk Pass at checkout.", active: true },
-  { n: "04", title: "Save", body: "Their code arrives by email. The pass starts when they register it." },
-];
-
-export function PerksSteps() {
-  return (
-    <section id="how-it-works" className={SECTION}>
-      <div className={INNER}>
-        <SectionIntro caption="How it works" title="From kudos to a discount in four steps" />
-        <div data-animation="reveal" className={TRAY}>
-          <ol role="list" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((s) => (
-              <li key={s.n} className={`flex min-h-[20.25rem] flex-col justify-between p-8 ${CARD}`}>
-                <span
-                  aria-hidden
-                  className={`font-display text-[5rem] font-bold leading-none tracking-[-0.03em] ${s.active ? "text-accent-lilac" : "text-grey-300/70"}`}
-                >
-                  {s.n}
-                </span>
-                <div className="flex flex-col gap-3">
-                  <h3 className="font-display text-[1.5rem] font-bold leading-[1.1] text-swag-ink">{s.title}</h3>
-                  <p className="font-sans text-[1rem] leading-[1.6] text-swag-grey">{s.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────── S6 · What it unlocks ───────── */
-const STATS = [
-  { value: "850,000", label: "hotels worldwide" },
-  { value: "Up to 50%", label: "off hotels and travel" },
-  { value: "Up to $90", label: "saved per night in top cities" },
-];
-
-const CATEGORIES: { title: string; dot: string; deals: [string, string][] }[] = [
-  {
-    title: "Travel",
-    dot: "bg-accent-water",
-    deals: [
-      ["Extended Stay America", "Up to 50% off"],
-      ["Cancun hotels", "Save up to $90 a night"],
-      ["New York hotels", "Save up to $87 a night"],
-    ],
-  },
-  {
-    title: "Theme parks & fun",
-    dot: "bg-accent-lilac",
-    deals: [
-      ["Dave & Buster's", "Up to 30% off"],
-      ["Cinemark", "Up to 20% off"],
-      ["Parks and attractions", "Offers vary by partner"],
-    ],
-  },
-  {
-    title: "Dining",
-    dot: "bg-accent-punch",
-    deals: [
-      ["Papa John's", "20% off online"],
-      ["Baked by Melissa", "Buy one, get one 50% off"],
-      ["HelloFresh", "55% off a first box"],
-    ],
-  },
-  {
-    title: "Auto",
-    dot: "bg-accent-turmeric",
-    deals: [
-      ["Take 5 Oil Change", "$20 off an oil change"],
-      ["Safelite", "$50 off"],
-      ["SiriusXM", "4 months free"],
-    ],
-  },
-  {
-    title: "Home & family",
-    dot: "bg-accent-lime",
-    deals: [
-      ["Molly Maid", "$20 off"],
-      ["1-800-GOT-JUNK?", "7% off"],
-      ["MetLife pet insurance", "Up to 30% off"],
-    ],
-  },
-  {
-    title: "Shopping",
-    dot: "bg-tier-enterprise-ink",
-    deals: [
-      ["Columbia", "Up to 50% off"],
-      ["Monoprice", "50% off"],
-      ["Hey Dude", "Extra 40% off"],
-    ],
-  },
-];
-
-export function PerksUnlocks() {
-  return (
-    <section id="unlocks" className={SECTION}>
-      <div className={INNER}>
-        <SectionIntro
-          caption="What the pass unlocks"
-          title="Where the pass pays off"
-          description="Book a hotel for less. Rent a car. Get park tickets. Order dinner. Service the car. Shop the sale."
-        />
-        <div data-animation="reveal" className={TRAY}>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {STATS.map((s) => (
-              <div key={s.value} className="flex flex-col gap-1 rounded-[1.5rem] bg-swag-ink p-8 lg:min-h-[9.4375rem] lg:justify-end">
-                <p className="font-display text-[2.75rem] font-bold leading-none tracking-[-0.03em] text-white md:text-[3.5rem] lg:text-[4rem]">
-                  {s.value}
-                </p>
-                <p className="font-sans text-[1rem] leading-[1.5] text-white/70">{s.label}</p>
-              </div>
-            ))}
-            {CATEGORIES.map((c) => (
-              <div key={c.title} className={`flex flex-col gap-5 p-8 ${CARD}`}>
-                <h3 className="flex items-center gap-3 font-display text-[1.5625rem] font-bold leading-[1.04] text-swag-ink">
-                  <span aria-hidden className={`size-3 rounded-full ${c.dot}`} />
-                  {c.title}
-                </h3>
-                <ul role="list" className="flex flex-col">
-                  {c.deals.map(([name, note], i) => (
-                    <li key={name} className={`flex flex-col gap-0.5 py-3 ${i === 0 ? "pt-0" : "border-t border-grey-200"}`}>
-                      <span className="font-sans text-[1rem] font-semibold leading-[1.3] text-swag-ink">{name}</span>
-                      <span className="font-sans text-[0.9375rem] leading-[1.3] text-swag-grey">{note}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          {/* on phones the graphic is zoomed so the screen stays readable */}
+          <div data-animation="reveal" className="overflow-hidden rounded-2xl bg-[#f8f8f8]">
+            <div className="max-sm:-mx-[10%]">
+              <AppDeals alt="The My Deals app listing deals within 3 miles, with an alert for $20 off an oil change 1.1 miles away" />
+            </div>
           </div>
         </div>
-        <p data-animation="reveal" className="max-w-[40rem] text-center font-sans text-[0.8125rem] leading-[1.5] text-swag-grey">
-          Example offers shown. Offers vary by partner, location and date. Discounts are “up to.”
-        </p>
       </div>
     </section>
   );
 }
 
-/* ───────── S7 · In their pocket ───────── */
-const APP_FEATURES = [
-  { title: "Deals nearby", body: "Dining, shopping and experiences, found by location." },
-  { title: "Location alerts", body: "A notification when a participating spot is close." },
-  { title: "App-only offers", body: "Deals that are not on the web." },
+/* ───────── Two ways to give it ───────── */
+const PRICES = [
+  { term: "3 months", price: "$5", note: "per person" },
+  { term: "6 months", price: "$9", note: "per person" },
+  { term: "12 months", price: "$14", note: "per person, about $1.17 a month" },
 ];
 
-function CheckDisc() {
+function WayCopy({ caption, title, body, cta }: { caption: string; title: string; body: string; cta: React.ReactNode }) {
   return (
-    <span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-perks-best-bg">
-      <svg viewBox="0 0 16 16" className="size-3 text-accent-lilac" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m3.5 8.5 3 3 6-7" />
-      </svg>
-    </span>
+    <div className="flex flex-1 flex-col items-start gap-3 px-4 pb-6 pt-4 md:px-8 md:pb-8 md:pt-6">
+      <p className="font-sans text-eyebrow-sm uppercase leading-4 tracking-[0.1rem] text-swag-grey">{caption}</p>
+      <h3 className="font-display text-perks-title text-pricing-ink">{title}</h3>
+      <p className="font-sans text-body-md text-swag-grey md:text-body-lg">{body}</p>
+      <div className="mt-auto pt-3">{cta}</div>
+    </div>
   );
 }
 
-export function PerksApp() {
+export function PerksWays() {
   return (
-    <section id="app" className={SECTION}>
-      <div className="mx-auto w-full max-w-content">
-        <div data-animation="reveal" className={TRAY}>
-          <div className={`grid gap-8 p-2 lg:grid-cols-2 lg:items-stretch lg:gap-0 ${CARD}`}>
-            <div className="flex flex-col justify-center gap-8 px-6 py-8 lg:px-[4.5rem] lg:py-12">
-              <SectionIntro
-                align="left"
-                caption="The Perks app"
-                title="Deals that show up where they are"
-                description="The Perks app finds offers nearby and sends an alert when one is close. Some deals are only in the app."
-                titleClassName="md:text-[2.25rem] lg:text-heading-xl"
+    <section id="passes" className={SECTION}>
+      <div className={INNER}>
+        <SectionIntro caption="Two ways to give it" title="Buy it for everyone, or let them choose" />
+        <div data-animation="reveal" className={`flex flex-col gap-2 md:gap-4 ${TRAY}`}>
+          <div className="grid grid-cols-1 gap-2 md:gap-4 lg:grid-cols-2">
+            <div className={`flex flex-col p-2 ${CARD}`}>
+              <div className="relative aspect-[3/2] overflow-hidden rounded-2xl">
+                <Image src={team} alt="Colleagues talking together in an office" fill sizes="(min-width: 1024px) 38rem, 92vw" className="object-cover" />
+                <div className="absolute bottom-[6%] left-[4%] w-[62%] md:w-[48%]">
+                  <VectorCard src="/cards/perks/PassSent.svg" alt="12-month Perk Pass sent to all 240 employees" width={289} height={77} />
+                </div>
+              </div>
+              <WayCopy
+                caption="For the whole company"
+                title="Give every employee a pass"
+                body="Everyone starts the year with the same savings. Book a call, tell us your headcount, and we'll plan it with you."
+                cta={<PillLink label="Book a call" href="/book-a-call" />}
               />
-              <ul role="list" className="flex flex-col gap-5">
-                {APP_FEATURES.map((f) => (
-                  <li key={f.title} className="flex gap-4">
-                    <CheckDisc />
-                    <div className="flex flex-col gap-0.5">
-                      <h3 className="font-sans text-[1.0625rem] font-semibold leading-[1.4] text-swag-ink">{f.title}</h3>
-                      <p className="font-sans text-[1rem] leading-[1.5] text-swag-grey">{f.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
             </div>
-            <div className="flex items-center justify-center overflow-hidden rounded-[1.25rem] bg-surface-subtle">
-              <div className="w-full max-w-[37.5rem]">
-                <VectorCard
-                  src="/cards/perks/AppPhone.svg"
-                  alt="The Perks app showing nearby deals from Papa John's, Take 5, Cinemark and Dave & Buster's, with a nearby-perk notification"
-                  width={600}
-                  height={600}
-                />
+            <div className={`flex flex-col p-2 ${CARD}`}>
+              {/* on phones the picker is zoomed to fill the panel */}
+              <div className="relative overflow-hidden rounded-2xl bg-pricing-cell max-sm:aspect-square sm:aspect-[3/2]">
+                <div className="absolute top-1/2 w-full -translate-y-1/2 max-sm:-left-1/4 max-sm:w-[150%]">
+                  <VectorCard src="/cards/perks/PassPicker.svg" alt="Choosing a Perk Pass at checkout: 3 months $5, 6 months $9 covered by points, or 12 months $14, with a 520 point balance" width={600} height={400} />
+                </div>
               </div>
+              <WayCopy
+                caption="At checkout"
+                title="Let people add their own"
+                body="Recipients add a pass at checkout in any Stadium shop where Perks is on. They can pay with points, a card, or both."
+                cta={<PillLink label="Log in" href={appUrl("/shops/login")} tone="muted" />}
+              />
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────── S8 · For program owners ───────── */
-const OWNER_CARDS: { title: string; body: string; src: string; alt: string }[] = [
-  {
-    title: "Fewer stranded points",
-    body: "Small balances turn into months of savings instead of sitting in wallets.",
-    src: "/cards/perks/OwnersStranded.svg",
-    alt: "38 points left turns into a 6-month pass",
-  },
-  {
-    title: "Built into checkout",
-    body: "Perks appears at checkout on its own. No configuration, no launch plan.",
-    src: "/cards/perks/OwnersCheckout.svg",
-    alt: "Perk Pass at checkout toggle, on by default",
-  },
-  {
-    title: "Your call per shop",
-    body: "Switch it off for any shop that does not need it, like a swag-only store.",
-    src: "/cards/perks/OwnersShop.svg",
-    alt: "A Recognition shop with Perks on and a swag-only store with Perks off",
-  },
-  {
-    title: "Codes delivered for you",
-    body: "Recipients get their code in a Stadium-branded email. Your team never touches it.",
-    src: "/cards/perks/OwnersCodes.svg",
-    alt: "A Stadium email: Your Perk Pass code is ready",
-  },
-];
-
-export function PerksOwners() {
-  return (
-    <section id="program-owners" className={SECTION}>
-      <div className={INNER}>
-        <SectionIntro
-          caption="For program owners"
-          title="Nothing to configure. Nothing new to manage."
-          description="Perks extends the rewards program you already have without adding work for your team."
-        />
-        <div data-animation="reveal" className={TRAY}>
-          <ul role="list" className="grid gap-4 md:grid-cols-2">
-            {OWNER_CARDS.map((c) => (
-              <li key={c.title} className={`flex flex-col gap-8 p-8 ${CARD}`}>
-                <div className="flex flex-col gap-4">
-                  <h3 className={CARD_TITLE}>{c.title}</h3>
-                  <p className={CARD_BODY}>{c.body}</p>
-                </div>
-                <VectorCard src={c.src} alt={c.alt} width={536} height={74} />
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3 md:gap-4">
+            {PRICES.map((p) => (
+              <li key={p.term} className={`flex flex-col gap-1 p-6 md:p-8 ${CARD}`}>
+                <span className="font-sans text-[1rem] font-semibold leading-6 text-pricing-ink">{p.term}</span>
+                <span className="font-display text-heading-xl text-pricing-ink">{p.price}</span>
+                <span className="font-sans text-small text-swag-grey">{p.note}</span>
               </li>
             ))}
           </ul>
@@ -380,98 +171,33 @@ export function PerksOwners() {
   );
 }
 
-/* ───────── S9 · Part of Stadium ───────── */
-const PLATFORM: {
-  letter: string;
-  badge: string;
-  title: string;
-  body: string;
-  cta: string;
-  href: string;
-  here?: boolean;
-}[] = [
-  {
-    letter: "R",
-    badge: "bg-accent-lilac text-white",
-    title: "Recognition",
-    body: "Kudos, points and milestones in Slack and Teams.",
-    cta: "Explore Recognition",
-    href: "/recognition",
-  },
-  {
-    letter: "S",
-    badge: "bg-accent-water text-white",
-    title: "Swag",
-    body: "Branded swag, stored, kitted and shipped.",
-    cta: "Explore Swag",
-    href: "/swag",
-  },
-  {
-    letter: "G",
-    badge: "bg-accent-punch text-white",
-    title: "Gifting",
-    body: "Gifts delivered in 170+ countries, customs covered.",
-    cta: "Explore Gifting",
-    href: "/gifting",
-  },
-  {
-    letter: "P",
-    badge: "bg-accent-turmeric text-swag-ink",
-    title: "Perks",
-    body: "Savings on leftover points for up to 12 months.",
-    cta: "See how it works",
-    href: "#how-it-works",
-    here: true,
-  },
-];
+/* ───────── For HR ───────── */
+const card = (name: string, alt: string) => <VectorCard src={`/cards/perks/${name}.svg`} alt={alt} width={389} height={288} />;
 
-export function PerksPlatform() {
+export function PerksHr() {
   return (
-    <section className={SECTION}>
-      <div className={INNER}>
-        <SectionIntro
-          caption="The Stadium platform"
-          title="Recognize. Redeem. Save."
-          description="Perks picks up where Recognition ends. Points earned in Slack and Teams, redeemed in your shop, and stretched into savings for up to a year."
-        />
-        <div data-animation="reveal" className={TRAY}>
-          <ul role="list" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PLATFORM.map((p) => (
-              <li
-                key={p.title}
-                className={`flex min-h-[17.5rem] flex-col gap-4 p-8 ${p.here ? "rounded-[1.5rem] bg-swag-ink" : CARD}`}
-              >
-                <div className="flex items-start justify-between">
-                  <span
-                    aria-hidden
-                    className={`flex size-11 items-center justify-center rounded-xl font-sans text-[1.125rem] font-bold ${p.badge}`}
-                  >
-                    {p.letter}
-                  </span>
-                  {p.here && (
-                    <span className="rounded-full bg-accent-turmeric px-2 py-1 font-sans text-[0.5625rem] font-bold uppercase leading-none tracking-[0.06em] text-swag-ink">
-                      You are here
-                    </span>
-                  )}
-                </div>
-                <h3 className={`font-display text-[1.75rem] font-bold leading-[1.1] ${p.here ? "text-white" : "text-swag-ink"}`}>
-                  {p.title}
-                </h3>
-                <p className={`flex-1 font-sans text-[1.0625rem] leading-[1.5] ${p.here ? "text-white/80" : "text-swag-grey"}`}>
-                  {p.body}
-                </p>
-                <a
-                  href={p.href}
-                  className={`font-sans text-[0.875rem] font-semibold leading-none ${p.here ? "text-white" : "text-swag-ink"} hover:underline`}
-                >
-                  {p.cta} →
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
+    <VariableCardGrid
+      caption="For HR"
+      captionColor="#16171b"
+      title="Nothing extra to run"
+      gridColumns={3}
+      items={[
+        {
+          graphic: card("Platform", "Swag, Recognition, Gifting and Perks all active in one platform"),
+          title: "Already part of Stadium",
+          description: "Perks lives in the platform you already use, next to your swag, gifts, and recognition.",
+        },
+        {
+          graphic: card("ShopToggles", "Stadium Perks switched on for two shops and off for a swag-only store"),
+          title: "Your call, shop by shop",
+          description: "Keep Perks on where it fits, and turn it off for any shop where it doesn't.",
+        },
+        {
+          graphic: card("CodeEmail", "A Stadium message saying your Perk Pass is ready, with an Activate now button"),
+          title: "Every code sent for you",
+          description: "Stadium emails each person their pass. Your team never sends or tracks a code.",
+        },
+      ]}
+    />
   );
 }
-

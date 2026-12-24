@@ -15,6 +15,20 @@ const logoChips = (sec: "swag" | "gifts" | "snacks"): HeaderChip[] =>
 const plain = (labels: string[]): HeaderChip[] => labels.map((label) => ({ label }));
 
 export const SECTION_HEADERS: Record<SectionId, SectionHeader> = {
+  "trade-shows": {
+    stat: "Booths to giveaways. One team. 170+ countries.",
+    tabs: [
+      { id: "products", label: "Products", chips: plain(["Booth displays", "Banners", "Signage", "Tents", "Flags", "Table throws", "Giveaways", "Team apparel"]) },
+      { id: "events", label: "Event types", chips: plain(["Trade shows", "Conferences", "Customer events", "Outdoor and pop-ups"]) },
+    ],
+  },
+  print: {
+    stat: "Cards to brochures to posters. One look. Stocked for you.",
+    tabs: [
+      { id: "formats", label: "Formats", chips: plain(["Business cards", "Brochures", "Booklets", "Direct mail", "Flyers", "Posters", "Stickers", "Door hangers"]) },
+      { id: "teams", label: "Teams", chips: plain(["Sales", "Marketing", "HR", "Events"]) },
+    ],
+  },
   swag: {
     stat: "26,000 styles. 760 brands. 170+ countries.",
     tabs: [

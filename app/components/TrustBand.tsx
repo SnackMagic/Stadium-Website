@@ -102,7 +102,7 @@ export default function TrustBand({
             <div
               key={copy}
               aria-hidden={copy > 0 || undefined}
-              className="flex items-end gap-[2rem] pr-[2rem] md:gap-[2.5rem] md:pr-[2.5rem] lg:gap-[3.5rem] lg:pr-[3.5rem]"
+              className={`flex ${trackAlign} gap-[2rem] pr-[2rem] md:gap-[2.5rem] md:pr-[2.5rem] lg:gap-[3.5rem] lg:pr-[3.5rem]`}
             >
               {logos.map((logo) => (
                 <Image

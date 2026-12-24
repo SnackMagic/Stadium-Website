@@ -88,21 +88,28 @@ function TabsPill({
   ended: boolean;
   onJump: (id: SectionId) => void;
 }) {
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = nav.current;
+    const on = el?.querySelector<HTMLElement>("[aria-current]");
+    if (el && on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+  }, [activeId]);
+
   return (
     <PillShell
       show
       ended={ended}
       className="w-full max-w-catalog-pill rounded-full bg-white p-2.5 shadow-catalog-pill"
     >
-      <nav aria-label="Catalog categories" className="flex justify-between gap-1 md:gap-2.5">
+      <nav ref={nav} aria-label="Catalog categories" className="relative flex justify-between gap-1 overflow-x-auto rounded-full [scrollbar-width:none] md:gap-1 lg:gap-2 [&::-webkit-scrollbar]:hidden">
         {SECTIONS.map((s) => (
           <button
             key={s.id}
             type="button"
             onClick={() => onJump(s.id)}
             aria-current={activeId === s.id ? "true" : undefined}
-            className={`cursor-pointer rounded-full py-3.5 md:flex-1 text-center font-sans text-catalog-tab-sm uppercase transition-colors duration-200 md:px-5 md:py-[0.8125rem] md:text-catalog-tab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-catalog-ink ${
-              activeId === s.id ? "bg-catalog-ink px-5 text-white" : "px-2 text-catalog-ink hover:bg-grey-200 md:px-5"
+            className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full py-3.5 md:flex-auto text-center font-sans text-catalog-tab-sm uppercase transition-colors duration-200 md:py-[0.8125rem] md:text-catalog-tab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-catalog-ink ${
+              activeId === s.id ? "bg-catalog-ink px-4 text-white" : "px-3 text-catalog-ink hover:bg-grey-200"
             }`}
           >
             <span className="lg:hidden">{s.tabShort}</span>
@@ -126,15 +133,16 @@ function CtaPill({ section, show, ended }: { section: SectionData; show: boolean
       <a href={BOOK_A_CALL_HREF} className={btn}>
         Talk to sales
       </a>
-      <a
-        href={section.catalogHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={btn}
-      >
-        View {section.noun}
-        <span className="hidden md:inline">&nbsp;catalog</span>
-      </a>
+      {section.pageLabel ? (
+        <a href={section.catalogHref} className={btn}>
+          {section.pageLabel}
+        </a>
+      ) : (
+        <a href={section.catalogHref} target="_blank" rel="noopener noreferrer" className={btn}>
+          View {section.noun}
+          <span className="hidden md:inline">&nbsp;catalog</span>
+        </a>
+      )}
     </PillShell>
   );
 }
@@ -179,10 +187,15 @@ function Mosaic({
   section: SectionData;
   onOpen: (p: Product, s: SectionData) => void;
 }) {
-  const columns = useMemo(() => buildMosaicColumns(section), [section]);
+  /* the window's height comes from the full layout, so it never shifts */
+  const full = useMemo(() => buildMosaicColumns(section), [section]);
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [colCount, setColCount] = useState(0);
+  const columns = useMemo(
+    () => (section.wall && colCount ? buildMosaicColumns(section, colCount) : full),
+    [section, full, colCount],
+  );
 
   useEffect(() => {
     const el = ref.current;
@@ -221,10 +234,10 @@ function Mosaic({
     <div
       ref={ref}
       className="relative mx-auto h-[min(var(--mosaic-h),90rem)] w-full lg:max-w-catalog-grid overflow-hidden px-section-x-sm md:h-[min(var(--mosaic-h),100rem)] md:px-section-x-md lg:h-[var(--mosaic-h)] lg:px-0"
-      style={{ "--mosaic-h": `${mosaicHeightRem(columns)}rem` } as React.CSSProperties}
+      style={{ "--mosaic-h": `${mosaicHeightRem(full)}rem` } as React.CSSProperties}
     >
       {colCount > 0 && (
-        <div className={`grid h-full grid-cols-2 md:grid-cols-5 min-[80rem]:grid-cols-6 min-[90rem]:grid-cols-7 min-[105rem]:grid-cols-8 min-[120rem]:grid-cols-9 ${COLUMN_GAP}`}>
+        <div className={`grid h-full grid-cols-2 md:grid-cols-5 min-[80rem]:grid-cols-6 min-[90rem]:grid-cols-7 min-[105rem]:grid-cols-8 ${section.wall ? "" : "min-[120rem]:grid-cols-9"} ${COLUMN_GAP}`}>
           {columns.slice(0, colCount).map((col, c) => (
             <div
               key={c}
@@ -291,14 +304,19 @@ function MosaicCard({
     "flex h-full w-full flex-col items-center justify-center rounded-catalog-card bg-catalog-tile text-center text-white";
 
   switch (item.kind) {
-    case "product":
+    case "product": {
+      const Tile = item.product.plain ? "div" : "button";
       return (
-        <button
-          type="button"
-          onClick={() => onOpen(item.product, section)}
-          aria-label={`View ${item.product.name}`}
-          tabIndex={dup ? -1 : undefined}
-          className="group relative block cursor-pointer h-full w-full overflow-hidden rounded-catalog-tile bg-catalog-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-catalog-ink"
+        <Tile
+          {...(item.product.plain
+            ? {}
+            : {
+                type: "button" as const,
+                onClick: () => onOpen(item.product, section),
+                "aria-label": `View ${item.product.name}`,
+                tabIndex: dup ? -1 : undefined,
+              })}
+          className={`group relative block ${item.product.plain ? "" : "cursor-pointer"} h-full w-full overflow-hidden rounded-catalog-tile bg-catalog-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-catalog-ink`}
         >
           {item.product.diet ? (
             /* dietary / taste card (Figma 6031:15508): black card, white illustration over the name */
@@ -327,18 +345,19 @@ function MosaicCard({
               className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
             />
           )}
-          {item.product.deco && (
+          {(item.product.deco || item.product.label) && (
             /* decoration-method card: black fade + name (Figma C1 style) */
             <>
               <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-black/90 to-transparent" />
               <span className="pointer-events-none absolute inset-x-0 bottom-0 px-3.5 pb-3.5 text-left font-display text-[1.125rem] leading-[1.1] tracking-[-0.0187rem] text-white">
-                {item.product.name}
+                {item.product.label ?? item.product.name}
               </span>
             </>
           )}
           <span className="pointer-events-none absolute inset-0 rounded-catalog-tile ring-1 ring-inset ring-white/10" />
-        </button>
+        </Tile>
       );
+    }
     case "brand": {
       /* white brand mark (public/catalog-page/logos), sized by its aspect ratio */
       const { w, h } = logoSize(item.brand.ratio ?? 3);

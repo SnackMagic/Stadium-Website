@@ -77,3 +77,15 @@ export function seoMetadata(path: string): Metadata {
 export function seoJsonLd(path: string): Record<string, unknown> | null {
   return entry(path).jsonLd;
 }
+
+/* For a page the SEO sheet has no row for yet; switch to seoMetadata(path) once
+   it does. */
+export function staticMetadata(path: string, title: string, description: string): Metadata {
+  return {
+    title,
+    description,
+    alternates: { canonical: `${SITE_URL}${path}` },
+    openGraph: { type: "website", siteName: "Stadium", locale: "en_US", url: path, title, description, images: [OG_IMAGE] },
+    twitter: { card: "summary_large_image", site: "@bystadium", title, description, images: [{ url: OG_IMAGE.url, alt: OG_IMAGE.alt }] },
+  };
+}

@@ -12,7 +12,7 @@ import sharp from "sharp";
 const root = "public/catalog-page";
 const SIZES = { s: [160, 72], m: [400, 78], l: [1200, 80] };
 let made = 0;
-for (const sec of ["swag", "gifts", "snacks", "experiences", "deco"]) {
+for (const sec of ["swag", "gifts", "snacks", "experiences", "deco", "trade-shows", "print"]) {
   const dir = path.join(root, sec);
   if (!fs.existsSync(dir)) continue;
   const out = path.join(root, "thumbs", sec);

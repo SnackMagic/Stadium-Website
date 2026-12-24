@@ -5,6 +5,7 @@
      eyebrow 16 Bold +1 uppercase → 8 → headline 58/1.02/−1.5 (w 543)
      → 32 → intro 19/1.52 → 32 → CTA pair (white pill · white outline pill)
    Desktop: nav 84 + pt 120 / pb 120.
+   `background="charcoal"`: /perks (Figma "image 13989").
    `background="green"`: the Batch 3 platform pages (/enterprise,
    /integrations/*, …) use Figma "image 13706" — navy top-left fading into
    a deep green (public/impact/hero-bg-green.jpg). `footnote` is the small
@@ -26,7 +27,9 @@ import heroBg from "@/public/impact/hero-bg.jpg";
 import heroBgGreen from "@/public/impact/hero-bg-green.jpg";
 import heroBgCanvas from "@/public/impact/overview/hero-canvas-bg.jpg";
 
-const BACKGROUNDS = { navy: heroBg, green: heroBgGreen, canvas: heroBgCanvas };
+import heroBgCharcoal from "@/public/perks/hero-bg.jpg";
+
+const BACKGROUNDS = { navy: heroBg, green: heroBgGreen, canvas: heroBgCanvas, charcoal: heroBgCharcoal };
 
 type Cta = { label: string; href: string };
 
@@ -64,7 +67,7 @@ export default function TeamHero({
   return (
     <section
       aria-labelledby="team-hero-title"
-      className={`relative overflow-hidden ${background === "canvas" ? "bg-impact-hero-black" : "bg-impact-hero-night"} pb-16 pt-[7.5rem] md:pb-24 md:pt-[10rem] ${
+      className={`relative overflow-hidden ${background === "canvas" || background === "charcoal" ? "bg-impact-hero-black" : "bg-impact-hero-night"} pb-16 pt-[7.5rem] md:pb-24 md:pt-[10rem] ${
         visual
           ? aligned
             ? "xl:pb-0 xl:pt-hero-nav"
