@@ -22,7 +22,7 @@ export default function HeroCollage() {
       </div>
       <div className="flex flex-col gap-3 md:gap-4">
         <PhotoTile eager enterDelay={270} image={movie} alt="A couple watching a film with popcorn" moment="Movie night" offer="Up to 25% off" where="AMC e-tickets" className={SHORT} sizes={SIZES} />
-        <PhotoTile eager enterDelay={510} image={park} alt="Riders on a roller coaster" moment="A park day" offer="$30 average savings" where="Universal Orlando tickets" className={TALL} sizes={SIZES} />
+        <PhotoTile eager enterDelay={510} image={park} alt="Riders on a roller coaster" moment="A park day" offer="Save on tickets" where="Universal Orlando tickets" className={TALL} sizes={SIZES} />
       </div>
     </div>
   );

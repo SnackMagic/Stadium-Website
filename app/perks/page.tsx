@@ -12,8 +12,8 @@ import { staticMetadata } from "@/app/lib/seo/metadata";
 /* /perks — Stadium Perks, Figma n9SjmDjzB1PeZAYJ5w43fr → 7963:9790. */
 export const metadata = staticMetadata(
   "/perks",
-  "Stadium Perks — Employee discounts on hotels, parks, dining and more | Stadium",
-  "Give every employee member deals on hotels, theme parks, movies, dining, shopping and more. One Perk Pass, and savings they can use all year.",
+  "Stadium Perks — Employee discounts on hotels, flights, parks and more | Stadium",
+  "Give every employee member deals on hotels, flights, theme parks, movies, dining, shopping and more. One Perk Pass, and savings they can use all year.",
 );
 
 /* sizes are the Figma "Logo sheet" (7968:10047) ones */
@@ -34,11 +34,11 @@ const BRAND_LOGOS: TrustLogo[] = (
 ).map(([file, alt, width, height]) => ({ src: `/perks/logos/${file}.svg`, alt, width, height }));
 
 const FAQ: FaqItem[] = [
-  { question: "What is Stadium Perks?", answer: "Stadium Perks is an employee discount program. A Perk Pass gives each person 3, 6, or 12 months of savings on hotels, theme parks, dining, movies, shopping, and more." },
-  { question: "How much does a Perk Pass cost?", answer: "A 3-month pass is $5, a 6-month pass is $9, and a 12-month pass is $14, per person. The price is the same whether you buy for your whole company or people add their own at checkout." },
-  { question: "Can we buy passes for the whole company?", answer: "Yes. The price per person is the same: $5 for 3 months, $9 for 6, or $14 for 12. Book a call, share your headcount, and we'll plan it with you." },
+  { question: "What is Stadium Perks?", answer: "Stadium Perks is an employee discount program. A Perk Pass gives each person 12 months of savings on hotels, flights, theme parks, dining, movies, shopping, and more." },
+  { question: "How much does a Perk Pass cost?", answer: "Passes start at $5 per person. Each pass runs a full 12 months and does not renew automatically. Book a call and we'll confirm the price for your team." },
+  { question: "Can we buy passes for the whole company?", answer: "Yes. Book a call, share your headcount, and we'll plan it with you. Everyone gets the same 12-month pass." },
   { question: "How do people activate a pass?", answer: "Stadium emails each person a unique code, usually within 72 hours. They sign up on the Perks site and enter the code as their Member ID." },
-  { question: "When does a pass expire?", answer: "A pass lasts 3, 6, or 12 months from the day the person registers their code. Codes need to be registered within 12 months of being issued, or they expire." },
+  { question: "When does a pass expire?", answer: "A pass lasts 12 months from the day the person activates their code, not the day you buy it. Codes need to be activated within 12 months of being issued, or they expire." },
   { question: "Is there a mobile app?", answer: "Yes. The My Deals app shows deals nearby, sends an alert when a participating location is close, and includes app-only offers." },
   { question: "Do the deals change?", answer: "Yes. Offers vary by partner, location, and date, so the Perks site always has the current list." },
   { question: "Can we turn Perks off for a shop?", answer: "Yes. Admins can turn Perks off for any shop in General Settings." },
@@ -54,7 +54,7 @@ export default function PerksPage() {
           <TeamHero
             eyebrow="Stadium Perks"
             title="Give every employee up to 50% off the things they love"
-            description="Member deals on hotels, theme parks, movies, dining, shopping, and more. One pass, and savings they can use all year."
+            description="Member deals on hotels, flights, theme parks, movies, dining, shopping, and more. One pass, and savings they can use all year."
             primaryCta={{ label: "Book a call", href: "/book-a-call" }}
             secondaryCta={{ label: "See the deals", href: "#deals" }}
             background="charcoal"
@@ -76,7 +76,7 @@ export default function PerksPage() {
             cta={{
               caption: "Get started with Perks",
               title: "Give your team a year of savings",
-              description: "Book a call and we'll help you choose the right pass for your team.",
+              description: "Book a call and we'll set up passes for your whole team.",
               primary: { label: "Book a call", href: "/book-a-call" },
               secondary: { label: "See the deals", href: "#deals" },
             }}

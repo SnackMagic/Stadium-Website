@@ -96,7 +96,7 @@ export default function DealsWall() {
         </div>
 
         <p className="-mt-2 text-center font-sans text-small text-swag-grey lg:-mt-6">
-          Example offers, checked December 2026. Average savings are as shown on the Perks site. Offers change and vary by partner, location, and date.
+          Example offers, checked December 24, 2026. Terms and exclusions apply. Offers change and vary by partner, location, and date.
         </p>
       </div>
     </section>

@@ -2603,7 +2603,7 @@ Figma **7980:10258** / **7980:10355** + pop-ups. Fifth and sixth catalog section
 
 Figma n9SjmDjzB1PeZAYJ5w43fr → **7973:10069** (Trade Shows) and **7973:10685** (Print), 1440 only; FAQ answers 7975:10252 / 10298. Same structure and tokens as /perks. The catalog sections from the same Figma sections are on /catalog (above).
 
-**Shared** — `app/components/showcase/` (`HeroShot`, `PhotoCardTray`, `LabelTile`, `Galleries`: `Bento` / `Range` / `Moments`, `StatBand`, `FaqClosing`, layout classes); /perks uses `StatBand` and `FaqClosing` too. Hero = `TeamHero` charcoal + `HeroShot` with `.hero-card-in`. Business-card size diagram is HTML (stays legible on phones); other mock-ups are SVG in `public/cards/{trade-shows,print}`.
+**Shared** — `app/components/showcase/` (`HeroShot`, `PhotoCardTray`, `LabelTile`, `Galleries`: `Bento` / `Range` / `Moments`, `StatBand`, `FaqClosing`, layout classes); /perks uses `StatBand` and `FaqClosing` too. Hero = `TeamHero` charcoal + `HeroShot` with `.hero-card-in`. Mock-ups are SVG in `public/cards/{trade-shows,print}`. /print's Business cards section is the Paper and Finish strips only (the size diagram and "One design, every name" card were removed in the Figma update).
 
 **Responsive (no Figma frames)** — trays 1 → 2 → 3; bento 2-col below lg with the large tile spanning; range grid 2 → 4; finishes 2 → 4; card strips 2 → 3 → 6.
 
@@ -2624,6 +2624,8 @@ Figma n9SjmDjzB1PeZAYJ5w43fr → **7963:9790** (final page, 1440 only), tab list
 **Tokens** — `perks-muted #a8a8b8`, `perks-check #f4f1ff`, `--gradient-perks-photo`, `text-perks-stat` 88, `text-perks-title` 27/30. Width is `max-w-content` 1260 (Figma 1280).
 
 **Responsive (no Figma frames; our rules)** — hero stacks below xl, collage stays 2 columns; chips scroll sideways below md; deal grid 2 → 3 → 4 with 8 cards + "Show all" below md; seasons 1 → 2 → 4; app and checkout graphics are zoomed on phones.
+
+**Pass offer (Figma update)** — one pass only: 12 months, from $5 per person. `PerksWays` is two option cards over a "Starting at" strip (7963:10065); the checkout mock-up is `PassPicker` (SVG with photo thumbnails, so `CardObject`). Offers are worded as partner offers, not "average savings".
 
 **Assets** — `public/perks/` (deal photos 600×372 webp, tiles, logos), UI mock-ups as SVG in `public/cards/perks/`.
 

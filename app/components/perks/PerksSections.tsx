@@ -7,6 +7,7 @@ import Image from "next/image";
 
 import VectorCard from "@/app/components/cards/VectorCard";
 import AppDeals from "@/app/components/cards/perks/AppDeals";
+import PassPicker from "@/app/components/cards/perks/PassPicker";
 import PillLink from "@/app/components/common/PillLink";
 import { CARD, INNER, SECTION, TRAY } from "@/app/components/showcase/styles";
 import StatBand from "@/app/components/showcase/StatBand";
@@ -23,9 +24,9 @@ import PhotoTile from "./PhotoTile";
 
 /* ───────── One pass, all year ───────── */
 const SEASONS = [
-  { image: spring, alt: "A hotel pool framed by trees", moment: "SPRING · A long weekend", offer: "Up to $87 off", where: "A night in an Orlando hotel" },
-  { image: summer, alt: "A roller coaster against a blue sky", moment: "SUMMER · The park trip", offer: "$13 average savings", where: "Dollywood tickets" },
-  { image: fall, alt: "Autumn trees seen from a car window", moment: "FALL · The foliage drive", offer: "35% average savings", where: "Budget car rental" },
+  { image: spring, alt: "A hotel pool framed by trees", moment: "SPRING · A long weekend", offer: "Save per night", where: "A night in an Orlando hotel" },
+  { image: summer, alt: "A roller coaster against a blue sky", moment: "SUMMER · The park trip", offer: "$13 off", where: "One-day Dollywood tickets" },
+  { image: fall, alt: "Autumn trees seen from a car window", moment: "FALL · The foliage drive", offer: "Up to 35% off", where: "Budget car rental" },
   { image: winter, alt: "Friends eating together at home", moment: "WINTER · Game day at home", offer: "$20 off $100", where: "A first Goldbelly order" },
 ];
 
@@ -103,12 +104,6 @@ export function PerksApp() {
 }
 
 /* ───────── Two ways to give it ───────── */
-const PRICES = [
-  { term: "3 months", price: "$5", note: "per person" },
-  { term: "6 months", price: "$9", note: "per person" },
-  { term: "12 months", price: "$14", note: "per person, about $1.17 a month" },
-];
-
 function WayCopy({ caption, title, body, cta }: { caption: string; title: string; body: string; cta: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col items-start gap-3 px-4 pb-6 pt-4 md:px-8 md:pb-8 md:pt-6">
@@ -145,26 +140,30 @@ export function PerksWays() {
               {/* on phones the picker is zoomed to fill the panel */}
               <div className="relative overflow-hidden rounded-2xl bg-pricing-cell max-sm:aspect-square sm:aspect-[3/2]">
                 <div className="absolute top-1/2 w-full -translate-y-1/2 max-sm:-left-1/4 max-sm:w-[150%]">
-                  <VectorCard src="/cards/perks/PassPicker.svg" alt="Choosing a Perk Pass at checkout: 3 months $5, 6 months $9 covered by points, or 12 months $14, with a 520 point balance" width={600} height={400} />
+                  <PassPicker alt="Adding a 12-month Perk Pass at checkout: points are applied first and a card covers the rest" />
                 </div>
               </div>
               <WayCopy
                 caption="At checkout"
                 title="Let people add their own"
-                body="Recipients add a pass at checkout in any Stadium shop where Perks is on. They can pay with points, a card, or both."
+                body="Recipients can add a year of Perks at checkout in any Stadium shop where it's on. Leftover points go first, and a card covers the rest."
                 cta={<PillLink label="Log in" href={appUrl("/shops/login")} tone="muted" />}
               />
             </div>
           </div>
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3 md:gap-4">
-            {PRICES.map((p) => (
-              <li key={p.term} className={`flex flex-col gap-1 p-6 md:p-8 ${CARD}`}>
-                <span className="font-sans text-[1rem] font-semibold leading-6 text-pricing-ink">{p.term}</span>
-                <span className="font-display text-heading-xl text-pricing-ink">{p.price}</span>
-                <span className="font-sans text-small text-swag-grey">{p.note}</span>
-              </li>
-            ))}
-          </ul>
+          <div className={`flex flex-col items-start gap-6 p-6 md:flex-row md:items-center md:justify-between md:p-8 ${CARD}`}>
+            <p className="flex shrink-0 flex-col gap-1">
+              <span className="font-sans text-[1rem] font-semibold leading-6 text-pricing-ink">Starting at</span>
+              <span className="font-display text-heading-xl text-pricing-ink">$5</span>
+              <span className="font-sans text-small text-swag-grey">per person</span>
+            </p>
+            <div className="flex max-w-[40.5625rem] flex-col items-start gap-4 lg:flex-row lg:items-center lg:gap-8">
+              <p className="font-sans text-body-md text-swag-grey md:text-body-lg">Every pass runs a full year. Book a call and we&apos;ll set it up for your team.</p>
+              <div className="shrink-0">
+                <PillLink label="Book a call" href="/book-a-call" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

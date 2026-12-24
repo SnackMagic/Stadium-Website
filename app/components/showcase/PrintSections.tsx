@@ -1,8 +1,6 @@
 /* /print-only sections: business cards in depth (Figma 8024:13505) and printing
    methods and finishes (8027:13856). */
 
-import Image from "next/image";
-
 import SectionIntro from "@/app/components/common/SectionIntro";
 
 import LabelTile from "./LabelTile";
@@ -38,14 +36,6 @@ const STRIPS = [
   },
 ];
 
-/* drawn to scale: 2.25rem to the inch */
-const SIZES = [
-  { name: "Standard", size: "3.5 x 2 in", brand: "ARCADE", swatch: "h-[4.5rem] w-[7.875rem] bg-[#1b3fd6]" },
-  { name: "Square", size: "2.5 x 2.5 in", brand: "HALDEN", swatch: "size-[5.625rem] bg-[#114a3a]" },
-  { name: "Mini", size: "2.75 x 1.1 in", brand: "TESSARO", swatch: "h-[2.5rem] w-[6.1875rem] bg-[#4a1d42]" },
-  { name: "Folded", size: "3.5 x 4 in, folded", brand: "VOLTERRE", swatch: "h-[4.5rem] w-[7.875rem] bg-[#10424e] shadow-[0_-0.625rem_0_-0.125rem_#0a2c34]" },
-];
-
 function Heading({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex flex-col gap-2">
@@ -62,7 +52,7 @@ export function BusinessCards() {
         <SectionIntro caption="Business cards" title="Business cards worth keeping" description="Choose the paper, the finish, and the size. We add every name." />
         <div data-animation="reveal" className={`flex flex-col gap-2 md:gap-4 ${TRAY}`}>
           {STRIPS.map((strip) => (
-            <div key={strip.title} className={`flex flex-col gap-4 p-4 md:p-4 ${CARD}`}>
+            <div key={strip.title} className={`flex flex-col gap-4 p-4 ${CARD}`}>
               <Heading title={strip.title} body={strip.body} />
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3">
                 {strip.items.map(([hash, label]) => (
@@ -73,30 +63,6 @@ export function BusinessCards() {
               </ul>
             </div>
           ))}
-          <div className="grid grid-cols-1 gap-2 md:gap-4 lg:grid-cols-2">
-            <div className={`flex flex-col justify-between gap-6 p-4 ${CARD}`}>
-              <Heading title="Size" body="Shown to scale." />
-              <ul className="grid grid-cols-2 gap-6 pb-2 sm:grid-cols-4 sm:gap-2">
-                {SIZES.map((s) => (
-                  <li key={s.name} className="flex flex-col items-center gap-3 text-center">
-                    <span className="flex h-24 items-center justify-center">
-                      <span aria-hidden className={`flex items-center justify-center rounded font-sans text-[0.625rem] font-bold tracking-[0.1rem] text-white ${s.swatch}`}>{s.brand}</span>
-                    </span>
-                    <span className="flex flex-col gap-1">
-                      <span className="font-display text-[1rem] font-bold leading-5 text-pricing-ink">{s.name}</span>
-                      <span className="font-sans text-[0.75rem] leading-4 text-swag-grey">{s.size}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className={`flex flex-col gap-4 p-4 ${CARD}`}>
-              <Heading title="One design, every name" body="Send your list of names and titles. Your design stays on file for the next new hire." />
-              <div className="relative mt-auto aspect-[568/200] overflow-hidden rounded-2xl">
-                <Image src={card("2c5ca95ee0")} alt="Boxes of business cards, one for each person" fill sizes="(min-width: 1024px) 36rem, 92vw" className="object-cover" />
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </section>
