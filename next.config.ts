@@ -19,8 +19,6 @@ const nextConfig: NextConfig = {
      them), and query strings (utm_* etc.) are carried over to the destination. */
   async redirects() {
     const moved: [string, string][] = [
-      ["/go/book-a-call", "/book-a-call"],
-      ["/go/pricing", "/pricing"],
       ["/recognition-platform", "/recognition"],
       ["/snackmagic", "/snacks"],
       ["/wallet", "/wallets-and-budgets"],
