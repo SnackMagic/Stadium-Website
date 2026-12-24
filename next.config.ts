@@ -15,6 +15,24 @@ const nextConfig: NextConfig = {
        design.md "Image quality". */
     qualities: [75, 90, 100],
   },
+  /* Old URLs → their pages on this site (permanent, 308). Sources match exactly (nothing below
+     them), and query strings (utm_* etc.) are carried over to the destination. */
+  async redirects() {
+    const moved: [string, string][] = [
+      ["/go/book-a-call", "/book-a-call"],
+      ["/go/pricing", "/pricing"],
+      ["/recognition-platform", "/recognition"],
+      ["/snackmagic", "/snacks"],
+      ["/wallet", "/wallets-and-budgets"],
+      ["/solutions/teams/human-resources", "/impact/hr"],
+      ["/kudos-program", "/recognition#kudos"],
+      ["/automated-gifting", "/gifting#automated-gifting"],
+      ["/bulk-swag", "/swag#bulk-swag"],
+      ["/on-demand-swag", "/swag#on-demand-swag"],
+      ["/shops", "/swag#branded-stores"],
+    ];
+    return moved.map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   /* Hero / infrastructure clips are 4–7 MB each and the hero rotates through
      all five forever. public/ files default to `max-age=0`, so every rotation
      re-requested (or revalidated) them — a media request was in flight at
