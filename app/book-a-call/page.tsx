@@ -90,12 +90,14 @@ export default function BookACallPage() {
         tabIndex={-1}
         className="flex flex-1 flex-col overflow-x-clip bg-linear-to-b from-pricing-navy to-pricing-night outline-none"
       >
-        <BookACallHero />
+        {/* positions and clips the hero's glass panel */}
+        <div className="relative isolate overflow-y-clip">
+          <BookACallHero />
 
-        {/* glass panel (Figma 3998:4028) — tucks up under the hero's proof
-            block at lg; the hero is z-10 so its content stays on top */}
-        <div className="rounded-t-[2rem] bg-linear-to-b from-white/20 to-white/0 px-section-x-sm pt-12 md:px-section-x-md md:pt-16 lg:-mt-[21.375rem] lg:px-section-x-lg lg:pt-[21.375rem]">
-          <ProblemSection tone="dark" title="Why Stadium?" items={WHY_STADIUM} />
+          {/* glass panel (Figma 3998:4028); at lg the hero draws it */}
+          <div className="rounded-t-[2rem] bg-linear-to-b from-white/20 to-white/0 px-section-x-sm pt-12 md:px-section-x-md md:pt-16 lg:bg-none lg:px-section-x-lg lg:pt-0">
+            <ProblemSection tone="dark" title="Why Stadium?" items={WHY_STADIUM} />
+          </div>
         </div>
 
         <div className="pb-16 pt-16 md:pb-20 md:pt-24 lg:pb-[7.5rem] lg:pt-40">

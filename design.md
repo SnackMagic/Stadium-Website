@@ -1430,6 +1430,14 @@ tablet/mobile derived with the standard breakpoint mapping).
 - Personal-email notice `bg-field-warning-bg border-field-warning-border`, icon `text-field-warning-icon`.
 - Submit `h-button-h rounded-full bg-grey-800 text-button-primary`, spinner while submitting.
 
+**Current form — /book-a-call and /pricing (no Figma frame yet; approved from a clickable prototype, 2026-12-25).** Replaces the card padding, gaps, control heights, textarea, offerings and usage details above.
+
+- Card `p-5 md:px-7 md:py-6` (max 45rem on /pricing, so topic rows stay on one line; fills its column on /book-a-call); row gap 14, column gap 16; label → control 5; controls `h-10` (40); textarea min 60.
+- Company size + usage are segmented buttons (38 min, 1px `field-border` dividers, selected `bg-pricing-ink` bold). Size labels `<100 · 101–500 · 501–2,000 · 2,000+`; usage question "How do you plan to use Stadium?". Submitted values are unchanged.
+- Demo topics are progressive: a dashed locked row (click jumps to the next missing answer) until name, valid email, phone, company, team, size and usage are filled, then they open after a 600ms pause and stay open. Category checkbox picks the whole row; the category sits beside its pills when the panel is at least 38.75rem wide, otherwise above them (pills keep their width when selected); topics are pills, selected `bg-pricing-ink` + lucide `check`.
+- Checkboxes: lucide `square` / `square-check` (filled ink, white tick).
+- Optical centring: `optical-text` / `optical-field` utilities (+0.1em); chevrons and flag drop their upward nudge.
+
 ---
 
 # /thank-you — post-booking confirmation (`app/thank-you/page.tsx`)
@@ -1453,12 +1461,13 @@ Stack: `BookACallHero` → glass panel + `ProblemSection tone="dark"` → 160 �
 
 **Hero (`BookACallHero.tsx`, 3998:4049)**
 
-- Top pad 7.5 / 9 / 12.75rem; bottom 3 / 4 / 7.5rem. Grid `max-w-[72.5rem]` (Figma 1160 @ px140), `lg:grid-cols-2 gap-x-[3.75rem]`.
+- At lg the form stretches to the left column's height (textarea takes the spare); rating row sits 96 under the copy; column gap 48 (`xl:` 80).
+- Top pad 5.5 / 5.5 / 6rem (raised 2026-12-25 so the form shows on load; Figma had 12.75rem); bottom 3 / 4 / 7.5rem. Grid `max-w-content`, `lg:` columns 5fr / 8fr, gap as above.
 - Headline `text-display-sm → md:text-display-md → lg:text-display-demo` (54/1.02/−1.5 — shared with /pricing "Book a Demo"); intro `text-body-lg → md:text-body-xl` (19/1.52), max 439; eyebrow `text-eyebrow-sm leading-4`; checks lucide 14 + `text-feature`.
-- Proof block (lg: row 2, `self-end`, min `mt-[6.875rem]`, fixed 170 tall): stars 180w · "2700+ Reviews" `text-body-sm` · G2 (`/g2-logo.svg`) / Capterra / Google 40h (`public/book-a-call/`) → 40 → `HeroLogoWall variant="inline"` (max 514) → 32 → Help Center line `text-field text-grey-200`.
+- Proof block (lg: row 2, `self-start`, `mt-24`): stars 180w · "2700+ Reviews" `text-body-sm` · G2 (`/g2-logo.svg`) / Capterra / Google 40h (`public/book-a-call/`) → 40 → `HeroLogoWall variant="inline"` (max 514) → 32 → Help Center line `text-field text-grey-200`.
 - Form column: shared `BookACallForm` (550 wide here). Mobile order: copy → form → proof.
 
-**Glass panel (3998:4028)** — `rounded-t-[2rem] bg-linear-to-b from-white/20 to-white/0`; at lg `-mt/pt-[21.375rem]` (= hero pb 120 + proof 170 + 52) so it starts 52 above the rating row; below lg it simply starts at "Why Stadium?".
+**Glass panel (3998:4028)** — `rounded-t-[2rem]`, white 20% → 0. At lg it is drawn by the hero and starts midway between the last benefit and the stars (−52 from the rating row), fading over 62rem; below lg it starts at "Why Stadium?".
 
 **Why Stadium? (3998:4237)** — `ProblemSection tone="dark"` title only; images are Figma placeholders → existing photos (`infra-operations.jpg`, `map-faces.jpg`, `catalog-gift-cards.jpg`).
 

@@ -1,7 +1,7 @@
 /* /book-a-call · HERO (Figma n9SjmDjzB1PeZAYJ5w43fr → 3998:4049 "hero").
-   Two equal columns (Figma 550 + 60 + 550 at px 140): copy on the left, the
-   shared BookACallForm on the right — the same component and styling as the
-   /pricing Book a Demo section, only its column is narrower (550 vs 646).
+   Copy left, BookACallForm right in a 5:8 split. The form is the shared
+   component in its `expanded` variant; top padding is kept small so most of
+   the form is visible on load (/pricing keeps the default form).
 
    Left column (Figma 3998:4050):
      top     headline 54/1.02/−1.5 → 32 → intro 19/1.52 (w 439) → 32 →
@@ -11,8 +11,8 @@
      bottom  rating row (stars 180 · "2700+ Reviews" 14 · G2/Capterra/Google
              40px, gap 24/16) → 40 → HeroLogoWall marquee (inline, h 40) →
              32 → Help Center line 13/1.4 #eee
-   Bottom block is a fixed 170 tall at lg; the page's glass panel starts 52
-   above it (see app/book-a-call/page.tsx).
+   At lg the glass panel starts midway between the benefits list and the rating
+   row, and the form stretches to the height of the left column.
 
    Below lg the order is copy → form → rating/marquee, so the form stays near
    the top on phones. */
@@ -41,9 +41,9 @@ export default function BookACallHero() {
   return (
     <section
       aria-labelledby="book-a-call-title"
-      className="relative z-10 px-section-x-sm pb-12 pt-[7.5rem] md:px-section-x-md md:pb-16 md:pt-[9rem] lg:px-section-x-lg lg:pb-[7.5rem] lg:pt-[12.75rem]"
+      className="px-section-x-sm pb-12 pt-[5.5rem] md:px-section-x-md md:pb-16 lg:px-section-x-lg lg:pb-[7.5rem] lg:pt-24"
     >
-      <div className="mx-auto grid w-full max-w-content grid-cols-1 gap-10 md:gap-12 lg:grid-cols-2 lg:gap-x-[2.5rem] lg:gap-y-0">
+      <div className="mx-auto grid w-full max-w-content grid-cols-1 gap-10 md:gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 xl:gap-x-20 lg:gap-y-0">
         {/* copy */}
         <div className="flex flex-col gap-8 lg:col-start-1 lg:row-start-1">
           <div className="flex flex-col gap-6 lg:gap-8">
@@ -82,53 +82,61 @@ export default function BookACallHero() {
         </div>
 
         {/* form — spans both left rows at lg */}
-        <div className="flex justify-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block">
-          <BookACallForm />
+        {/* stretches to the left column's height */}
+        <div className="flex flex-col items-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:items-stretch">
+          <BookACallForm className="lg:flex-1" />
         </div>
 
-        {/* proof — pinned to the column foot at lg */}
-        <div
-          data-animation="reveal"
-          className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-start-2 lg:mt-[6.875rem] lg:gap-0 lg:self-end"
-        >
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Image
-              src="/book-a-call/review-stars.svg"
-              alt="Rated 5 out of 5 stars"
-              width={180}
-              height={28}
-              className="h-auto w-[9.375rem] md:w-[11.25rem]"
-            />
-            <p className="font-sans text-body-sm text-white">2700+ Reviews</p>
-            <ul className="flex items-center gap-4" aria-label="Review sites">
-              {REVIEW_SITES.map((r) => (
-                <li key={r.alt}>
-                  <Image
-                    src={r.src}
-                    alt={r.alt}
-                    width={r.width}
-                    height={r.height}
-                    className="h-9 w-auto md:h-10"
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
+        {/* proof — sits a fixed gap under the copy at lg */}
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:mt-24 lg:self-start">
+          {/* glass panel at lg (Figma 3998:4028). It starts midway between the
+              last benefit and the stars: no `top`, so it keeps its place in
+              the flow and is pulled up half that gap; the page wrapper clips
+              its foot. Below lg the panel is drawn in page.tsx. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 -z-10 -mt-[3.25rem] hidden h-[200rem] rounded-t-[2rem] bg-linear-to-b from-white/20 to-white/0 bg-size-[100%_62rem] bg-no-repeat lg:block"
+          />
+          <div data-animation="reveal" className="flex flex-col gap-8 lg:gap-0">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+              <Image
+                src="/book-a-call/review-stars.svg"
+                alt="Rated 5 out of 5 stars"
+                width={180}
+                height={28}
+                className="h-auto w-[9.375rem] md:w-[11.25rem]"
+              />
+              <p className="font-sans text-body-sm text-white">2700+ Reviews</p>
+              <ul className="flex items-center gap-4" aria-label="Review sites">
+                {REVIEW_SITES.map((r) => (
+                  <li key={r.alt}>
+                    <Image
+                      src={r.src}
+                      alt={r.alt}
+                      width={r.width}
+                      height={r.height}
+                      className="h-9 w-auto md:h-10"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div className="lg:mt-10 lg:max-w-[32.125rem]">
-            <HeroLogoWall variant="inline" />
-          </div>
+            <div className="lg:mt-10 lg:max-w-[32.125rem]">
+              <HeroLogoWall variant="inline" />
+            </div>
 
-          <p className="font-sans text-field text-grey-200 lg:mt-8">
-            For technical or product support, please visit our{" "}
-            <a
-              href="https://intercom.help/bystadium/en-us/"
-              className="font-bold underline underline-offset-2 transition-opacity hover:opacity-80 focus-visible:outline-white"
-            >
-              Help Center
-            </a>
-            .
-          </p>
+            <p className="font-sans text-field text-grey-200 lg:mt-8">
+              For technical or product support, please visit our{" "}
+              <a
+                href="https://intercom.help/bystadium/en-us/"
+                className="font-bold underline underline-offset-2 transition-opacity hover:opacity-80 focus-visible:outline-white"
+              >
+                Help Center
+              </a>
+              .
+            </p>
+          </div>
         </div>
       </div>
     </section>

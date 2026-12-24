@@ -584,6 +584,17 @@ body {
   font-family: var(--font-overpass), Arial, Helvetica, sans-serif;
 }
 
+/* Overpass capitals sit 0.1em above the middle of their line box. `optical-text`
+   drops a label without resizing its control; `optical-field` does the same
+   inside a fixed-height input. */
+@utility optical-text {
+  position: relative;
+  top: 0.1em;
+}
+@utility optical-field {
+  padding-top: 0.2em;
+}
+
 /* BookACallForm select menus: quick fade + drop on open (not in Figma —
    interaction polish). Reduced motion shows them instantly. */
 @keyframes field-menu-in {

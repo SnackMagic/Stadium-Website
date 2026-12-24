@@ -9,7 +9,6 @@ import React, {
   FC,
   ChangeEvent,
   FormEvent,
-  InputHTMLAttributes,
 } from "react";
 import ReCAPTCHA from "react-google-recaptcha";
 import { trackEvent, type TrackParams } from "../lib/tracking/dataLayer";
@@ -23,6 +22,7 @@ import {
   Search,
   X,
 } from "lucide-react";
+import { DemoTopics, LucideCheckbox, Segmented } from "./book-a-call/ExpandedFields";
 
 /* ==========================================================================
    1. ENVIRONMENT CONFIGURATION & MODE SWITCHER
@@ -155,6 +155,10 @@ export const STADIUM_USAGE_OPTIONS = [
   { title: "Ongoing for my entire company" },
   { title: "Ongoing for select team(s)" },
 ];
+
+/* Short button faces for the segmented buttons; submitted values stay the full titles. */
+const COMPANY_SIZE_SHORT = ["<100", "101–500", "501–2,000", "2,000+"];
+const USAGE_SHORT = ["Just the one time", "Ongoing, entire company", "Ongoing, select team(s)"];
 
 export const DEMO_OFFERINGS = [
   {
@@ -468,7 +472,6 @@ export const bookACallBackendApi = async (payload: Record<string, unknown>) => {
    #9999a3 placeholder · label→control gap 7 · textarea r10. Menus, checkboxes,
    error + focus states are not drawn in Figma and follow the same tokens.
    ========================================================================== */
-const FIELD_WRAP = "flex min-w-0 flex-col gap-field-gap";
 const LABEL = "font-sans text-field-label uppercase text-pricing-ink";
 const FIELD =
   "w-full rounded-lg border bg-white px-3.5 font-sans text-field text-pricing-ink transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-field-placeholder focus:outline-none!";
@@ -488,13 +491,10 @@ const OPTION_ACTIVE = "bg-pricing-cell font-semibold hover:bg-pricing-cell";
 const APPLY =
   "inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-grey-800 px-4 font-sans text-button-primary uppercase text-white transition-colors duration-200 hover:bg-black";
 
-/* Overpass sits ~1.5px above its line box centre (ascent 11 / descent 5 at 13px), so the
-   text of a select looks high against a geometrically centred icon: the chevron and the
-   country flag are nudged up 1.5px to share the text's optical centre. */
 const Chevron: FC<{ open: boolean }> = ({ open }) => (
   <ChevronDown
     aria-hidden
-    className={`ml-auto size-3.5 shrink-0 -translate-y-[0.09375rem] text-grey-500 transition-transform duration-200 ${open ? "rotate-180" : ""
+    className={`ml-auto size-3.5 shrink-0 text-grey-500 transition-transform duration-200 ${open ? "rotate-180" : ""
       }`}
     strokeWidth={2}
   />
@@ -525,9 +525,9 @@ const SelectTrigger: FC<{
     aria-haspopup="true"
     aria-expanded={open}
     aria-describedby={error ? errorId : undefined}
-    className={`${FIELD} flex h-field-h cursor-pointer items-center gap-2 text-left ${fieldState(error, open)}`}
+    className={`${FIELD} flex h-10 cursor-pointer items-center gap-2 text-left ${fieldState(error, open)}`}
   >
-    <span className={`min-w-0 flex-1 truncate ${placeholder ? "text-field-placeholder" : ""}`}>
+    <span className={`min-w-0 flex-1 truncate optical-text ${placeholder ? "text-field-placeholder" : ""}`}>
       {children}
     </span>
     <Chevron open={open} />
@@ -553,33 +553,21 @@ const OtherToggle: FC<{ active: boolean; selected: boolean; onClick: () => void 
   </div>
 );
 
-/* Native checkbox (keeps checked/onChange semantics) with a token-styled box */
-const Checkbox: FC<InputHTMLAttributes<HTMLInputElement>> = (props) => (
-  <span className="relative mt-px inline-flex size-4 shrink-0">
-    <input
-      type="checkbox"
-      {...props}
-      className="peer size-4 cursor-pointer appearance-none rounded border border-field-border-hover bg-white transition-colors duration-150 checked:border-pricing-ink checked:bg-pricing-ink hover:border-grey-500 checked:hover:border-pricing-ink"
-    />
-    <Check
-      aria-hidden
-      className="pointer-events-none absolute inset-0 m-auto size-3 text-white opacity-0 transition-opacity duration-150 peer-checked:opacity-100"
-      strokeWidth={3}
-    />
-  </span>
-);
-
 /* ==========================================================================
    7. MAIN FORM COMPONENT
    ========================================================================== */
 export interface BookACallFormProps {
   onSuccess?: () => void;
   onBookACallSubmit?: () => Promise<{ cartInfo?: string; shopNumber?: string }>;
+  /* Card sizing. A card taller than its fields gives the spare height to
+     "How can we help?". */
+  className?: string;
 }
 
 export const BookACallForm: FC<BookACallFormProps> = ({
   onSuccess,
   onBookACallSubmit,
+  className = "max-w-[45rem]",
 }) => {
   // Form Field State
   const [formValues, setFormValues] = useState({
@@ -608,17 +596,30 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   const [countrySearch, setCountrySearch] = useState("");
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
 
-  // Dropdowns & Accordion UI toggles
+  // Team dropdown
   const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
   const [isRoleOtherActive, setIsRoleOtherActive] = useState(false);
 
-  const [isCompanySizeDropdownOpen, setIsCompanySizeDropdownOpen] = useState(false);
+  // Demo topics open once, after the required answers above them
+  const [isDemoUnlocked, setIsDemoUnlocked] = useState(false);
+  const firstMissingField = (
+    [
+      ["fullName", formValues.fullName.value.trim()],
+      ["email", EMAIL_REGEX.test(formValues.email.value)],
+      ["phone", formValues.phone.value.trim()],
+      ["companyName", formValues.companyName.value.trim()],
+      ["role", formValues.role.value.trim()],
+      ["companySize", formValues.companySize.value],
+      ["stadiumUsage", formValues.stadiumUsage.value.trim()],
+    ] as const
+  ).find(([, done]) => !done)?.[0];
 
-  const [isOfferingsDropdownOpen, setIsOfferingsDropdownOpen] = useState(false);
-  const [activeOfferingsAccordion, setActiveOfferingsAccordion] = useState<string[]>([]);
-
-  const [isUsageDropdownOpen, setIsUsageDropdownOpen] = useState(false);
-  const [isUsageOtherActive, setIsUsageOtherActive] = useState(false);
+  useEffect(() => {
+    if (isDemoUnlocked || firstMissingField) return;
+    // Waits for a pause, so the topics don't open in the middle of typing
+    const timer = setTimeout(() => setIsDemoUnlocked(true), 600);
+    return () => clearTimeout(timer);
+  }, [isDemoUnlocked, firstMissingField, formValues]);
 
   // ReCAPTCHA ref
   const recaptchaRef = useRef<ReCAPTCHA>(null);
@@ -740,8 +741,8 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     companyName: "Company name",
     role: "Team",
     companySize: "Company size",
+    stadiumUsage: "How you plan to use Stadium",
     offerings: "Interested in",
-    stadiumUsage: "How you will use Stadium",
   };
   const focusField = (name: string) => {
     const el = fieldRefs[name]?.current;
@@ -766,12 +767,19 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     if (!formValues.phone.value.trim()) errors.phone = "Enter your phone number";
     if (!formValues.role.value.trim()) errors.role = "Select your team";
     if (!formValues.companySize.value.trim()) errors.companySize = "Select your company size";
-    if (!formValues.stadiumUsage.value.trim()) errors.stadiumUsage = "Select how you plan to use Stadium";
+    if (!formValues.stadiumUsage.value.trim()) {
+      errors.stadiumUsage =
+        formValues.stadiumUsage.other
+          ? "Tell us how you plan to use Stadium"
+          : "Select how you plan to use Stadium";
+    }
 
     const hasOfferings =
       formValues.offerings.value.length > 0 ||
       formValues.offerings.otherValue.trim().length > 0;
-    if (!hasOfferings) errors.offerings = "Select at least one thing you want to learn about";
+    // Topics that haven't opened yet can't be asked for
+    const topicsHidden = !isDemoUnlocked && !!firstMissingField;
+    if (!hasOfferings && !topicsHidden) errors.offerings = "Select at least one thing you want to learn about";
 
     return errors;
   };
@@ -784,6 +792,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     setSubmitStatus("Submitting your details…");
 
     const errors = validateForm();
+    if (errors.offerings) setIsDemoUnlocked(true);
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       setIsLoading(false);
@@ -939,33 +948,14 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     );
   }, [countrySearch]);
 
-  // Selected Offerings summary label
-  const offeringsLabel = useMemo(() => {
-    const all = [
-      ...formValues.offerings.value,
-      formValues.offerings.otherValue.trim(),
-    ].filter(Boolean);
-    if (!all.length) return "I’d like to learn more about...";
-    if (all.length === 1) return all[0];
-    return `${all[0]} + ${all.length - 1} more`;
-  }, [formValues.offerings]);
-
   // Close any open dropdown on outside press or Escape (UI only — no form state)
   const countryRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const anyOpen =
-      isCountryDropdownOpen ||
-      isRoleDropdownOpen ||
-      isCompanySizeDropdownOpen ||
-      isOfferingsDropdownOpen ||
-      isUsageDropdownOpen;
+    const anyOpen = isCountryDropdownOpen || isRoleDropdownOpen;
     if (!anyOpen) return;
     const menus: Array<[React.RefObject<HTMLDivElement | null>, (open: boolean) => void]> = [
       [countryRef, setIsCountryDropdownOpen],
       [fieldRefs.role, setIsRoleDropdownOpen],
-      [fieldRefs.companySize, setIsCompanySizeDropdownOpen],
-      [fieldRefs.offerings, setIsOfferingsDropdownOpen],
-      [fieldRefs.stadiumUsage, setIsUsageDropdownOpen],
     ];
     const onPointerDown = (e: PointerEvent) => {
       menus.forEach(([ref, setOpen]) => {
@@ -985,9 +975,6 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   }, [
     isCountryDropdownOpen,
     isRoleDropdownOpen,
-    isCompanySizeDropdownOpen,
-    isOfferingsDropdownOpen,
-    isUsageDropdownOpen,
   ]);
 
   const uid = useId();
@@ -1005,13 +992,18 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   };
   const errId = (name: keyof typeof ids) => `${ids[name]}-error`;
 
+  const wrap = "flex min-w-0 flex-col gap-[0.3125rem]";
+  const controlH = "h-10 optical-field";
+
   return (
-    <div className="book-a-call-container w-full max-w-[40.375rem] rounded-3xl bg-white p-6 text-left shadow-form md:p-10">
+    <div
+      className={`book-a-call-container flex w-full flex-col rounded-3xl bg-white p-5 text-left shadow-form md:px-7 md:py-6 ${className}`}
+    >
       <form
         onSubmit={handleSubmit}
         noValidate
         data-clarity-mask="True"
-        className="flex flex-col gap-6"
+        className="flex flex-1 flex-col gap-3.5"
       >
         {/* Live region: progress + failure (WCAG 4.1.3) */}
         <p role="status" aria-live="polite" className="sr-only">
@@ -1050,9 +1042,9 @@ export const BookACallForm: FC<BookACallFormProps> = ({
             </ul>
           </div>
         )}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-3.5 md:grid-cols-2">
           {/* ================= FULL NAME ================= */}
-          <div ref={fullNameRef} className={FIELD_WRAP}>
+          <div ref={fullNameRef} className={wrap}>
             <label htmlFor={ids.fullName} className={LABEL}>
               Full Name
             </label>
@@ -1068,13 +1060,13 @@ export const BookACallForm: FC<BookACallFormProps> = ({
               aria-required
               aria-invalid={!!formErrors.fullName}
               aria-describedby={formErrors.fullName ? errId("fullName") : undefined}
-              className={`${FIELD} h-field-h ${fieldState(!!formErrors.fullName)}`}
+              className={`${FIELD} ${controlH} ${fieldState(!!formErrors.fullName)}`}
             />
             {formErrors.fullName && <FieldError id={errId("fullName")}>{formErrors.fullName}</FieldError>}
           </div>
 
           {/* ================= WORK EMAIL ================= */}
-          <div ref={emailRef} className={FIELD_WRAP}>
+          <div ref={emailRef} className={wrap}>
             <label htmlFor={ids.email} className={LABEL}>
               Work Email
             </label>
@@ -1097,7 +1089,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
               aria-required
               aria-invalid={!!formErrors.email}
               aria-describedby={formErrors.email ? errId("email") : undefined}
-              className={`${FIELD} h-field-h ${fieldState(!!formErrors.email)}`}
+              className={`${FIELD} ${controlH} ${fieldState(!!formErrors.email)}`}
             />
             {formErrors.email && <FieldError id={errId("email")}>{formErrors.email}</FieldError>}
 
@@ -1127,7 +1119,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
           </div>
 
           {/* ================= COUNTRY & PHONE ================= */}
-          <div ref={phoneRef} className={FIELD_WRAP}>
+          <div ref={phoneRef} className={wrap}>
             <label htmlFor={ids.phone} className={LABEL}>
               Phone Number
             </label>
@@ -1141,7 +1133,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                   aria-haspopup="listbox"
                   aria-expanded={isCountryDropdownOpen}
                   aria-label={`Country: ${selectedCountry.name} (${selectedCountry.dialCode})`}
-                  className={`${FIELD} flex h-field-h cursor-pointer items-center gap-1.5 ${fieldState(false, isCountryDropdownOpen)}`}
+                  className={`${FIELD} flex h-10 cursor-pointer items-center gap-1.5 lg:max-xl:px-2 ${fieldState(false, isCountryDropdownOpen)}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- remote CDN flag, hidden on error */}
                   <img
@@ -1149,12 +1141,12 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                     alt=""
                     width={18}
                     height={14}
-                    className="h-3.5 w-[1.125rem] -translate-y-[0.09375rem] rounded-[0.125rem] object-cover"
+                    className="h-3.5 w-[1.125rem] rounded-[0.125rem] object-cover"
                     onError={(e) => {
                       (e.target as HTMLElement).style.display = "none";
                     }}
                   />
-                  <span className="text-pricing-ink">{selectedCountry.iso}</span>
+                  <span className="optical-text text-pricing-ink lg:max-xl:hidden">{selectedCountry.iso}</span>
                   <Chevron open={isCountryDropdownOpen} />
                 </button>
 
@@ -1202,8 +1194,8 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                               className="h-3.5 w-[1.125rem] shrink-0 rounded-[0.125rem] object-cover"
                               onError={(e) => ((e.target as HTMLElement).style.display = "none")}
                             />
-                            <span className="flex-1 truncate">{c.name}</span>
-                            <span className="tabular-nums text-grey-500">{c.dialCode}</span>
+                            <span className={`flex-1 truncate optical-text`}>{c.name}</span>
+                            <span className={`tabular-nums text-grey-500 optical-text`}>{c.dialCode}</span>
                           </button>
                         );
                       })}
@@ -1217,12 +1209,12 @@ export const BookACallForm: FC<BookACallFormProps> = ({
 
               {/* Dial code prefix + Phone Number Input */}
               <div
-                className={`${FIELD} flex h-field-h min-w-0 flex-1 items-center gap-1.5 focus-within:border-pricing-ink focus-within:shadow-field-focus ${formErrors.phone
+                className={`${FIELD} flex h-10 min-w-0 flex-1 items-center gap-1.5 lg:max-xl:px-2 focus-within:border-pricing-ink focus-within:shadow-field-focus ${formErrors.phone
                   ? "border-field-error bg-field-error-tint focus-within:border-field-error focus-within:shadow-field-error"
                   : "border-field-border hover:border-field-border-hover"
                   }`}
               >
-                <span className="shrink-0 tabular-nums text-grey-500">{selectedCountry.dialCode}</span>
+                <span className={`shrink-0 tabular-nums text-grey-500 optical-text`}>{selectedCountry.dialCode}</span>
                 <input
                   id={ids.phone}
                   type="tel"
@@ -1237,7 +1229,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                   aria-required
                   aria-invalid={!!formErrors.phone}
                   aria-describedby={formErrors.phone ? errId("phone") : undefined}
-                  className="h-full min-w-0 flex-1 bg-transparent text-pricing-ink placeholder:text-field-placeholder focus:outline-none!"
+                  className={`h-full min-w-0 flex-1 optical-field bg-transparent text-pricing-ink placeholder:text-field-placeholder focus:outline-none!`}
                 />
               </div>
             </div>
@@ -1245,7 +1237,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
           </div>
 
           {/* ================= COMPANY NAME ================= */}
-          <div ref={companyNameRef} className={FIELD_WRAP}>
+          <div ref={companyNameRef} className={wrap}>
             <label htmlFor={ids.companyName} className={LABEL}>
               Company
             </label>
@@ -1261,7 +1253,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
               aria-required
               aria-invalid={!!formErrors.companyName}
               aria-describedby={formErrors.companyName ? errId("companyName") : undefined}
-              className={`${FIELD} h-field-h ${fieldState(!!formErrors.companyName)}`}
+              className={`${FIELD} ${controlH} ${fieldState(!!formErrors.companyName)}`}
             />
             {formErrors.companyName && (
               <FieldError id={errId("companyName")}>{formErrors.companyName}</FieldError>
@@ -1269,7 +1261,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
           </div>
 
           {/* ================= TEAM / ROLE ================= */}
-          <div ref={roleRef} className={`${FIELD_WRAP} relative`}>
+          <div ref={roleRef} className={`${wrap} relative`}>
             <label htmlFor={ids.role} className={LABEL}>
               Team
             </label>
@@ -1303,7 +1295,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                         }}
                         className={`${OPTION} ${isSelected ? OPTION_ACTIVE : ""}`}
                       >
-                        <span className="flex-1">{opt.title}</span>
+                        <span className="flex-1 optical-text">{opt.title}</span>
                         {isSelected && <OptionCheck />}
                       </button>
                     );
@@ -1341,293 +1333,117 @@ export const BookACallForm: FC<BookACallFormProps> = ({
           </div>
 
           {/* ================= COMPANY SIZE ================= */}
-          <div ref={companySizeRef} className={`${FIELD_WRAP} relative`}>
-            <label htmlFor={ids.companySize} className={LABEL}>
-              Company Size
-            </label>
-            <SelectTrigger
-              id={ids.companySize}
-              open={isCompanySizeDropdownOpen}
+          <div ref={companySizeRef} className={wrap}>
+            <span id={ids.companySize} className={LABEL}>
+              Company Size (employees)
+            </span>
+            <Segmented
+              labelId={ids.companySize}
+              describedBy={formErrors.companySize ? errId("companySize") : undefined}
               error={!!formErrors.companySize}
-              errorId={errId("companySize")}
-              placeholder={!formValues.companySize.value}
-              onClick={() => setIsCompanySizeDropdownOpen(!isCompanySizeDropdownOpen)}
-            >
-              {formValues.companySize.value || "Select"}
-            </SelectTrigger>
+              options={COMPANY_SIZE_OPTIONS.map((o, i) => ({ value: o.title, label: COMPANY_SIZE_SHORT[i] }))}
+              value={formValues.companySize.value}
+              onSelect={(v) => handleFieldChange("companySize", v)}
+              className="grid-cols-2 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4"
+            />
             {formErrors.companySize && (
               <FieldError id={errId("companySize")}>{formErrors.companySize}</FieldError>
             )}
-
-            {isCompanySizeDropdownOpen && (
-              <div className={`${MENU} inset-x-0`}>
-                <div role="listbox" aria-label="Company size" className={MENU_LIST}>
-                  {COMPANY_SIZE_OPTIONS.map((opt) => {
-                    const isSelected = formValues.companySize.value === opt.title;
-                    return (
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        key={opt.title}
-                        onClick={() => {
-                          handleFieldChange("companySize", opt.title);
-                          setIsCompanySizeDropdownOpen(false);
-                        }}
-                        className={`${OPTION} ${isSelected ? OPTION_ACTIVE : ""}`}
-                      >
-                        <span className="flex-1">{opt.title}</span>
-                        {isSelected && <OptionCheck />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
 
-          {/* ================= CUSTOMIZE YOUR DEMO (OFFERINGS) ================= */}
-          <div ref={offeringsRef} className={`${FIELD_WRAP} relative`}>
-            <label htmlFor={ids.offerings} className={LABEL}>
-              Customize Your Demo
-            </label>
-            <SelectTrigger
-              id={ids.offerings}
-              open={isOfferingsDropdownOpen}
-              error={!!formErrors.offerings}
-              errorId={errId("offerings")}
-              placeholder={
-                formValues.offerings.value.length === 0 && !formValues.offerings.otherValue.trim()
-              }
-              onClick={() => setIsOfferingsDropdownOpen(!isOfferingsDropdownOpen)}
-            >
-              {offeringsLabel}
-            </SelectTrigger>
-            {formErrors.offerings && (
-              <FieldError id={errId("offerings")}>{formErrors.offerings}</FieldError>
-            )}
-
-            {isOfferingsDropdownOpen && (
-              <div className={`${MENU} left-0 w-full min-w-[17.5rem] md:w-[20rem]`}>
-                <div className="max-h-[19rem] overflow-y-auto overscroll-contain p-1.5">
-                  {DEMO_OFFERINGS.map(({ key, title, options }) => {
-                    const isStandalone = options.length === 0;
-                    const isOther = key === "other";
-                    const isOpen = activeOfferingsAccordion.includes(key);
-
-                    if (isStandalone) {
-                      return (
-                        <div key={key}>
-                          <label className={`${OPTION} cursor-pointer font-semibold`}>
-                            <Checkbox
-                              checked={formValues.offerings.value.includes(title)}
-                              onChange={() => {
-                                const exists = formValues.offerings.value.includes(title);
-                                const updated = exists
-                                  ? formValues.offerings.value.filter((v) => v !== title)
-                                  : [...formValues.offerings.value, title];
-                                handleFieldChange("offerings", updated, {
-                                  otherValue: formValues.offerings.otherValue,
-                                });
-                              }}
-                            />
-                            <span className="flex-1">{title}</span>
-                          </label>
-                          {isOther && formValues.offerings.value.includes("Other") && (
-                            <div className="px-1.5 pb-1.5 pl-9">
-                              <input
-                                type="text"
-                                autoFocus
-                                placeholder="Please specify"
-                                aria-label="Other offering"
-                                value={formValues.offerings.otherValue}
-                                onChange={(e) =>
-                                  handleFieldChange("offerings", formValues.offerings.value, {
-                                    otherValue: e.target.value,
-                                  })
-                                }
-                                className={`${FIELD} h-9 px-3 ${fieldState(false)}`}
-                              />
-                            </div>
-                          )}
-                        </div>
-                      );
-                    }
-
-                    const selectedCount = options.filter((o) =>
-                      formValues.offerings.value.includes(o.title)
-                    ).length;
-
-                    return (
-                      <div key={key}>
-                        <button
-                          type="button"
-                          aria-expanded={isOpen}
-                          onClick={() =>
-                            setActiveOfferingsAccordion((prev) =>
-                              prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-                            )
-                          }
-                          className={`${OPTION} font-semibold`}
-                        >
-                          <span className="flex-1">{title}</span>
-                          {selectedCount > 0 && (
-                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-pricing-ink px-1.5 font-sans text-pill tabular-nums text-white">
-                              {selectedCount}
-                            </span>
-                          )}
-                          <Chevron open={isOpen} />
-                        </button>
-
-                        {isOpen && (
-                          <div className="field-menu-in mb-1 ml-4 border-l border-grey-200 pl-1.5">
-                            {options.map((opt) => {
-                              const isChecked = formValues.offerings.value.includes(opt.title);
-                              return (
-                                <label key={opt.key} className={`${OPTION} cursor-pointer items-start`}>
-                                  <Checkbox
-                                    checked={isChecked}
-                                    onChange={() => {
-                                      const updated = isChecked
-                                        ? formValues.offerings.value.filter((v) => v !== opt.title)
-                                        : [...formValues.offerings.value, opt.title];
-                                      handleFieldChange("offerings", updated, {
-                                        otherValue: formValues.offerings.otherValue,
-                                      });
-                                    }}
-                                  />
-                                  <span className="flex flex-1 flex-col">
-                                    <span>{opt.title}</span>
-                                    {opt.subTitle && (
-                                      <small className="font-sans text-field-hint text-grey-500">
-                                        {opt.subTitle}
-                                      </small>
-                                    )}
-                                  </span>
-                                </label>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center justify-between gap-3 border-t border-grey-200 px-3 py-2">
-                  <span className="font-sans text-field-hint text-grey-500">
-                    {formValues.offerings.value.filter((v) => v !== "Other").length +
-                      (formValues.offerings.otherValue.trim() ? 1 : 0)}{" "}
-                    selected
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setIsOfferingsDropdownOpen(false)}
-                    className={APPLY}
-                  >
-                    Apply
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* ================= STADIUM USAGE FREQUENCY ================= */}
-          <div ref={stadiumUsageRef} className={`${FIELD_WRAP} relative`}>
-            <label htmlFor={ids.stadiumUsage} className={LABEL}>
-              How often would you use Stadium?
-            </label>
-            <SelectTrigger
-              id={ids.stadiumUsage}
-              open={isUsageDropdownOpen}
+          {/* ================= STADIUM USAGE ================= */}
+          <div ref={stadiumUsageRef} className={`${wrap} md:col-span-2`}>
+            <span id={ids.stadiumUsage} className={LABEL}>
+              How do you plan to use Stadium?
+            </span>
+            <Segmented
+              labelId={ids.stadiumUsage}
+              describedBy={formErrors.stadiumUsage ? errId("stadiumUsage") : undefined}
               error={!!formErrors.stadiumUsage}
-              errorId={errId("stadiumUsage")}
-              placeholder={!formValues.stadiumUsage.value}
-              onClick={() => setIsUsageDropdownOpen(!isUsageDropdownOpen)}
-            >
-              {formValues.stadiumUsage.value || "Select usage"}
-            </SelectTrigger>
+              options={STADIUM_USAGE_OPTIONS.map((o, i) => ({ value: o.title, label: USAGE_SHORT[i] }))}
+              value={formValues.stadiumUsage.value}
+              onSelect={(v) => handleFieldChange("stadiumUsage", v, { other: false })}
+              other={{
+                active: formValues.stadiumUsage.other,
+                onSelect: () => {
+                  if (!formValues.stadiumUsage.other) handleFieldChange("stadiumUsage", "", { other: true });
+                },
+              }}
+              className="grid-cols-2 md:grid-cols-[1.1fr_1.45fr_1.3fr_0.7fr]"
+            />
+            {formValues.stadiumUsage.other && (
+              <input
+                type="text"
+                autoFocus
+                placeholder="Please specify"
+                aria-label="Other usage"
+                value={formValues.stadiumUsage.value}
+                onChange={(e) => handleFieldChange("stadiumUsage", e.target.value, { other: true })}
+                className={`${FIELD} ${controlH} ${fieldState(!!formErrors.stadiumUsage)}`}
+              />
+            )}
             {formErrors.stadiumUsage && (
               <FieldError id={errId("stadiumUsage")}>{formErrors.stadiumUsage}</FieldError>
             )}
+          </div>
 
-            {isUsageDropdownOpen && (
-              <div className={`${MENU} inset-x-0`}>
-                <div role="listbox" aria-label="Usage" className={MENU_LIST}>
-                  {STADIUM_USAGE_OPTIONS.map((opt) => {
-                    const isSelected = formValues.stadiumUsage.value === opt.title;
-                    return (
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        key={opt.title}
-                        onClick={() => {
-                          handleFieldChange("stadiumUsage", opt.title, { other: false });
-                          setIsUsageOtherActive(false);
-                          setIsUsageDropdownOpen(false);
-                        }}
-                        className={`${OPTION} ${isSelected ? OPTION_ACTIVE : ""}`}
-                      >
-                        <span className="flex-1">{opt.title}</span>
-                        {isSelected && <OptionCheck />}
-                      </button>
-                    );
-                  })}
-                  <OtherToggle
-                    active={isUsageOtherActive}
-                    selected={formValues.stadiumUsage.other}
-                    onClick={() => setIsUsageOtherActive(!isUsageOtherActive)}
-                  />
-                  {isUsageOtherActive && (
-                    <div className="flex flex-col gap-2 px-1.5 pb-1.5 pt-1">
-                      <textarea
-                        rows={2}
-                        autoFocus
-                        placeholder="Please specify"
-                        aria-label="Other usage"
-                        value={formValues.stadiumUsage.other ? formValues.stadiumUsage.value : ""}
-                        onChange={(e) =>
-                          handleFieldChange("stadiumUsage", e.target.value, { other: true })
-                        }
-                        className={`${FIELD} resize-none px-3 py-2 ${fieldState(false)}`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setIsUsageDropdownOpen(false)}
-                        className={`${APPLY} self-end`}
-                      >
-                        Apply
-                      </button>
-                    </div>
-                  )}
-                </div>
+          {/* ================= CUSTOMIZE YOUR DEMO ================= */}
+          <div ref={offeringsRef} className={`${wrap} md:col-span-2`}>
+            <span id={ids.offerings} className={LABEL}>
+              Customize Your Demo
+              {isDemoUnlocked && (
+                <span className="ml-1.5 font-normal normal-case tracking-normal text-grey-500">
+                  Select all that apply
+                </span>
+              )}
+            </span>
+            {isDemoUnlocked ? (
+              <div role="group" aria-labelledby={ids.offerings}>
+                <DemoTopics
+                  offerings={DEMO_OFFERINGS}
+                  selected={formValues.offerings.value}
+                  otherValue={formValues.offerings.otherValue}
+                  error={!!formErrors.offerings}
+                  onChange={(value, otherValue) => handleFieldChange("offerings", value, { otherValue })}
+                  otherInputClassName={`${FIELD} optical-field h-8 min-w-40 flex-1 ${fieldState(false)}`}
+                />
               </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => firstMissingField && focusField(firstMissingField)}
+                className="flex min-h-field-h w-full cursor-pointer items-center rounded-xl border border-dashed border-field-border-hover bg-grey-100 px-3.5 py-2.5 text-left font-sans text-field text-field-placeholder"
+              >
+                <span className="optical-text">Finish the details above to choose your demo topics</span>
+              </button>
+            )}
+            {formErrors.offerings && (
+              <FieldError id={errId("offerings")}>{formErrors.offerings}</FieldError>
             )}
           </div>
+        </div>
 
-          {/* ================= HOW CAN WE HELP (ADDITIONAL INFO) ================= */}
-          <div className={`${FIELD_WRAP} md:col-span-2`}>
-            <label htmlFor={ids.additionalinfo} className={LABEL}>
-              How can we help?
-            </label>
-            <textarea
-              id={ids.additionalinfo}
-              rows={3}
-              placeholder="What would your ideal solution look like? Anything else we should know?"
-              value={formValues.additionalinfo.value}
-              onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-                handleFieldChange("additionalinfo", e.target.value)
-              }
-              className={`${FIELD} min-h-28 resize-y rounded-[0.625rem] p-3.5 ${fieldState(false)}`}
-            />
-          </div>
+        {/* ================= HOW CAN WE HELP (ADDITIONAL INFO) ================= */}
+        <div className={`${wrap} flex-1`}>
+          <label htmlFor={ids.additionalinfo} className={LABEL}>
+            How can we help?
+          </label>
+          <textarea
+            id={ids.additionalinfo}
+            rows={2}
+            placeholder="What would your ideal solution look like? Anything else we should know?"
+            value={formValues.additionalinfo.value}
+            onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
+              handleFieldChange("additionalinfo", e.target.value)
+            }
+            className={`${FIELD} min-h-15 flex-1 resize-y rounded-[0.625rem] px-3.5 py-2.5 ${fieldState(false)}`}
+          />
         </div>
 
         {/* ================= GDPR MARKETING CHECKBOX ================= */}
         {isGdprCountry && (
           <label className="flex cursor-pointer items-start gap-2.5 font-sans text-field text-grey-700">
-            <Checkbox
+            <LucideCheckbox
               checked={formValues.subscribeMarketingEmail.value}
               onChange={(e) =>
                 handleFieldChange("subscribeMarketingEmail", e.target.checked)
