@@ -53,3 +53,6 @@ figma-1to1-process.md
 
 # keep the documented template
 !.env.example
+
+# personal Claude Code settings (never commit)
+.claude/settings.local.json

@@ -2,7 +2,7 @@
 
 import type { StaticImageData } from "next/image";
 import Image from "next/image";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import { useHashTabs } from "@/hooks/useHashTabs";
 
@@ -79,6 +79,19 @@ export default function PillTabs({
   const glowVariant = glowVariantFor(glowColor);
 
   const item = items[active];
+
+  /* The other tabs' images are fetched once the page has finished loading, so a tab switch
+     shows its photo at once without adding to the initial load. */
+  const [preload, setPreload] = useState(false);
+  useEffect(() => {
+    const start = () => setPreload(true);
+    if (document.readyState === "complete") {
+      const timer = window.setTimeout(start, 0);
+      return () => window.clearTimeout(timer);
+    }
+    window.addEventListener("load", start, { once: true });
+    return () => window.removeEventListener("load", start);
+  }, []);
 
   const { sectionRef, takeOver } = useAutoAdvance(() => {
     if (!autoAdvance || items.length <= 1) return;
@@ -199,6 +212,9 @@ export default function PillTabs({
                   src={item.image}
                   alt={item.imageAlt ?? item.name}
                   quality={100}
+                  /* always fetched (never lazy); low priority keeps it behind the hero */
+                  loading="eager"
+                  fetchPriority="low"
                   width={0}
                   height={0}
                   className="h-auto w-full rounded-3xl object-top-left"
@@ -209,6 +225,29 @@ export default function PillTabs({
               )}
               {item.overlay}
             </div>
+            {/* hidden copies with the same props as above, so the browser has each file ready */}
+            {preload && (
+              <div hidden>
+                {items.map(
+                  (other, index) =>
+                    index !== active &&
+                    !other.graphic &&
+                    other.image && (
+                      <Image
+                        key={other.name}
+                        src={other.image}
+                        alt=""
+                        quality={100}
+                        loading="eager"
+                        fetchPriority="low"
+                        width={0}
+                        height={0}
+                        sizes="(min-width: 1024px) 50vw, 92vw"
+                      />
+                    ),
+                )}
+              </div>
+            )}
           </div>
 
           {/* Active content */}

@@ -23,7 +23,7 @@ import ClosingCTA from "./components/common/ClosingCTA";
    swap it back in. "The Stadium way" / "Scale to wherever your people are" are not
    rendered (components untouched). The catalog teaser is the colour-wall version
    (Figma 6525:12451) and the use cases are the chip lanes (6525:12557). The
-   previous home page lives at /old-home. */
+   previous home page is kept, unrouted, in app/_old-home. */
 const INFRA_SECTION: "earth" | "pyramid" = "earth";
 
 export const metadata: Metadata = seoMetadata("/");

@@ -1,7 +1,47 @@
 import createMDX from '@next/mdx'
 import type { NextConfig } from "next";
 
+/* Script/connection allow-list, REPORT-ONLY for now: browsers log what it would block (in the console)
+   and block nothing. Add any missing vendor, verify on a production build, then move these directives
+   into the enforced Content-Security-Policy below. Tags added inside GTM need their hosts listed here. */
+const REPORT_ONLY_CSP = Object.entries({
+  "default-src": ["'self'"],
+  "script-src": [
+    "'self'", "'unsafe-inline'",
+    "https://*.googletagmanager.com", "https://*.osano.com", "https://static.zdassets.com", "https://*.zendesk.com",
+    "https://js.hs-scripts.com", "https://*.hubspot.com", "https://*.hs-analytics.net", "https://*.hs-banner.com",
+    "https://*.hscollectedforms.net", "https://*.hsadspixel.net", "https://*.usemessages.com", "https://*.clarity.ms",
+    "https://snackmagic.chilipiper.com", "https://acsbapp.com", "https://*.acsbapp.com", "https://*.marker.io",
+    "https://www.google.com", "https://www.gstatic.com", "https://www.googleadservices.com",
+    "https://*.doubleclick.net", "https://snap.licdn.com", "https://www.redditstatic.com", "https://bat.bing.com",
+  ],
+  "connect-src": [
+    "'self'",
+    "https://*.bystadium.com", "https://api.snackmagic.com", "https://test-api.snackmagic.com",
+    "https://*.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com",
+    "https://www.google.com", "https://*.doubleclick.net", "https://*.osano.com", "https://*.zdassets.com",
+    "https://*.zendesk.com", "wss://*.zendesk.com", "wss://*.zopim.com", "https://*.hubspot.com",
+    "https://*.hsforms.com", "https://*.hubapi.com", "https://*.hs-banner.com", "https://*.hscollectedforms.net",
+    "https://*.clarity.ms", "https://*.chilipiper.com", "https://*.acsbapp.com", "https://*.marker.io",
+    "https://*.linkedin.com", "https://*.reddit.com", "https://bat.bing.com",
+  ],
+  "frame-src": [
+    "'self'",
+    "https://www.youtube-nocookie.com", "https://www.youtube.com", "https://www.google.com",
+    "https://*.googletagmanager.com", "https://*.chilipiper.com", "https://*.osano.com", "https://*.hubspot.com",
+    "https://*.marker.io", "https://*.doubleclick.net",
+  ],
+  "style-src": ["'self'", "'unsafe-inline'", "https:"],
+  "img-src": ["'self'", "data:", "blob:", "https:"],
+  "font-src": ["'self'", "data:", "https:"],
+  "media-src": ["'self'", "blob:", "https:"],
+  "worker-src": ["'self'", "blob:"],
+})
+  .map(([directive, sources]) => `${directive} ${sources.join(" ")}`)
+  .join("; ");
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   images: {
     /* Vercel's image optimizer is over its plan quota, so every /_next/image
@@ -38,8 +78,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       /* Security headers — mirrors what www.bystadium.com serves (securityheaders.com).
-         CSP is intentionally limited to frame-ancestors + form-action (clickjacking and
-         form-hijack protection) so it cannot break scripts/styles/media; the contact form
+         The ENFORCED CSP is limited to directives that cannot break scripts/styles/media:
+         frame-ancestors + form-action (clickjacking and form hijacking), base-uri, and
+         object-src 'self' (card graphics are same-origin SVGs shown through <object>).
+         Scripts and connections are covered by REPORT_ONLY_CSP above. The contact form
          submits to HubSpot with fetch(), which form-action does not govern. */
       {
         source: "/:path*",
@@ -47,8 +89,10 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "frame-ancestors 'self'; form-action 'self' https://forms.hsforms.com https://forms-eu1.hsforms.com",
+              "frame-ancestors 'self'; form-action 'self' https://forms.hsforms.com https://forms-eu1.hsforms.com; base-uri 'self'; object-src 'self'",
           },
+          { key: "Content-Security-Policy-Report-Only", value: REPORT_ONLY_CSP },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },
@@ -57,7 +101,13 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), usb=(), bluetooth=(), serial=(), display-capture=()",
           },
-          { key: "X-XSS-Protection", value: "1; mode=block" },
+          /* 0 = off: the legacy browser XSS filter is deprecated and was itself exploitable. */
+          { key: "X-XSS-Protection", value: "0" },
+          /* Keep staging out of search results. Staging only, so a production build that forgets
+             NEXT_PUBLIC_APP_ENV is never de-indexed. */
+          ...(process.env.NEXT_PUBLIC_APP_ENV === "staging"
+            ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
+            : []),
         ],
       },
       {

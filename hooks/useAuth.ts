@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { APP_URL } from "@/app/lib/env-urls";
+import { APP_URL, STADIUM_ENV } from "@/app/lib/env-urls";
 
 /* Auth status + profile for the marketing site, mirroring bystadium.com's header.
 
@@ -24,9 +24,11 @@ import { APP_URL } from "@/app/lib/env-urls";
 export { APP_URL };
 const SESSION_URL =
   process.env.NEXT_PUBLIC_AUTH_SESSION_URL ?? `${APP_URL}/api/auth/session`;
+/* The access token must only reach the account service of the same environment. Outside production there
+   is no default: set NEXT_PUBLIC_ACCOUNT_GRAPHQL_URL, or the profile comes from the session alone. */
 const ACCOUNT_GRAPHQL_URL =
   process.env.NEXT_PUBLIC_ACCOUNT_GRAPHQL_URL ??
-  "https://account.bystadium.com/graphql";
+  (STADIUM_ENV === "production" ? "https://account.bystadium.com/graphql" : "");
 
 const CACHE_KEY = "auth";
 const CACHE_TTL = 5 * 60 * 1000;
@@ -124,7 +126,7 @@ function profileFromSession(u: SessionUser): AuthUser {
 
 async function fetchProfile(u: SessionUser): Promise<AuthUser> {
   const fallback = profileFromSession(u);
-  if (!u.access_token) return fallback;
+  if (!u.access_token || !ACCOUNT_GRAPHQL_URL) return fallback;
   try {
     const res = await fetch(ACCOUNT_GRAPHQL_URL, {
       method: "POST",

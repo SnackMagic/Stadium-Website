@@ -16,7 +16,7 @@ import TrustBand from "../components/TrustBand";
 import Catalog from "../components/Catalog";
 import ClosingCTA from "../components/common/ClosingCTA";
 
-/* /old-home — the previous home page, kept for reference. Not indexed; canonical
+/* app/_old-home — the previous home page, kept for reference, unrouted. Not indexed; canonical
    points at the live home page so it never competes with it. */
 export const metadata: Metadata = {
   ...seoMetadata("/"),

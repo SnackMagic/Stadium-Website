@@ -57,6 +57,52 @@
     window.open(CFG.helpUrl, '_blank', 'noopener,noreferrer');
   }
 
+  /* "Accessibility Support" (mirrors AccessibilitySupportButton.tsx). accessiBe cannot see inside
+     a shadow root, so a hidden trigger lives in the page itself and the footer button clicks it. */
+  var ACSB_SRC = 'https://acsbapp.com/apps/app/dist/js/app.js';
+  var proxy = document.createElement('button');
+  proxy.type = 'button';
+  proxy.tabIndex = -1;
+  proxy.setAttribute('aria-hidden', 'true');
+  proxy.setAttribute('data-acsb-custom-trigger', 'true');
+  proxy.style.cssText = 'position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important';
+  document.body.appendChild(proxy);
+
+  var acsbLoading = false;
+  function acsbReady() {
+    return !!(window.acsbJS && window.acsbJS.initialized && document.querySelector('.acsb-trigger, .acsb-widget'));
+  }
+  function openAccessibility(button) {
+    if (acsbReady()) { proxy.click(); return; }
+    if (acsbLoading) return;
+    acsbLoading = true;
+    button.textContent = 'Accessibility Support';
+    button.setAttribute('aria-busy', 'true');
+    if (!window.acsbJS && !document.querySelector('script[src*="acsbapp.com"]')) {
+      var script = document.createElement('script');
+      script.id = 'accessibe';
+      script.src = ACSB_SRC;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      /* the script does not start by itself when added after page load: start it, without the floating icon */
+      if (tries === 5 && window.acsbJS && !window.acsbJS.initialized) window.acsbJS.init({ hideTrigger: true });
+      if (!acsbReady() && tries <= 60) return;
+      clearInterval(timer);
+      acsbLoading = false;
+      button.setAttribute('aria-busy', 'false');
+      if (acsbReady()) setTimeout(function () { proxy.click(); }, 150);
+      else button.textContent = 'Accessibility Support unavailable — try again';
+    }, 100);
+  }
+  root.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest('[data-acsb-custom-trigger]');
+    if (b) openAccessibility(b);
+  });
+
   root.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest && ev.target.closest('a[href]');
     if (!a) return;

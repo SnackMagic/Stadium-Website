@@ -4,7 +4,7 @@ import CatalogMenu from "@/app/components/CatalogMenu";
 import EngageMenu from "@/app/components/EngageMenu";
 import ImpactMenu from "@/app/components/ImpactMenu";
 
-/* TEMPORARY preview route (/menu-lab) — renders the four synced live menus for
+/* TEMPORARY preview, unrouted (rename to app/menu-lab to use it) — renders the four synced live menus for
    layout/spacing verification. Not linked from the site nav. Created 2026-06-19,
    repurposed 2026-06-20 for the Figma 1350:36111 -> live sync. */
 

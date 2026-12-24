@@ -283,6 +283,10 @@ export const normalizePhone = (value: string, isInternational = false) => {
   return `${onlyNums.slice(0, 3)}  ${onlyNums.slice(3, 6)}  ${onlyNums.slice(6, maxPhoneLength)}`;
 };
 
+/* URL parameters end up in the CRM lead, so keep only short plain labels (pass and brand names). */
+const cleanParam = (value: string | null) =>
+  (value ?? "").replace(/[^\p{L}\p{N} &+.'_-]/gu, "").trim().slice(0, 60);
+
 export const toSnakeCase = (str: string) =>
   str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 
@@ -816,8 +820,8 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       // 3. Assemble Form Data
       const { firstName, lastName } = getFirstAndLastName(formValues.fullName.value);
       const searchParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
-      const interestedPackage = searchParams.get("interestedPackage") || "";
-      const sourceOrigin = searchParams.get("sourceOrigin") || "";
+      const interestedPackage = cleanParam(searchParams.get("interestedPackage"));
+      const sourceOrigin = cleanParam(searchParams.get("sourceOrigin"));
       const sourceUrl = typeof window !== "undefined" ? window.location.href.split("//")[1] || "" : "";
 
       const formattedOfferingsMap = getFormattedOfferingsMap();
@@ -865,7 +869,13 @@ export const BookACallForm: FC<BookACallFormProps> = ({
         ...parsedPayload.preferences,
         ...formattedOfferingsMap,
       };
-      gtagEvent("book-a-call-form-submitted", analyticsPayload);
+      /* The free-text "Other" answer can hold personal data: it goes to the lead, never to analytics. */
+      const trackedPayload: Record<string, unknown> = {
+        ...analyticsPayload,
+        offerings: formValues.offerings.value.join(", "),
+      };
+      delete trackedPayload.Other;
+      gtagEvent("book-a-call-form-submitted", trackedPayload);
 
       // 6. Submit Full Lead to HubSpot Form API v3
       const hubspotMappedFields = Object.entries(BOOK_A_CALL_HUBSPOT_FORM_MAPPING)
