@@ -4,6 +4,7 @@ import { externalLinkProps } from "@/app/lib/links";
 import { useEffect, useRef, useState } from "react";
 import CatalogMenu, { CATALOG_TABS } from "./CatalogMenu";
 import EngageMenu, { COLUMNS as ENGAGE_COLUMNS } from "./EngageMenu";
+import { MENU_RAIL_BACKDROP, NAV_GUTTER } from "./navGutter";
 import ImpactMenu, { TEAMS as IMPACT_TEAMS } from "./ImpactMenu";
 import ProofMenu, { PROOF_COLUMNS } from "./ProofMenu";
 import Image from "next/image";
@@ -166,7 +167,12 @@ export default function SiteHeader({
     measure();
     if (document.fonts) document.fonts.ready.then(measure);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    panelRefs.current.forEach((el) => el && observer?.observe(el));
+    return () => {
+      window.removeEventListener("resize", measure);
+      observer?.disconnect();
+    };
   }, []);
 
   /* Close sequencing (user-flagged 2026-06-12): the drawer retracts over
@@ -379,7 +385,7 @@ export default function SiteHeader({
             </p>
           </div>
         )}
-        <div className="flex w-full items-center justify-between px-4 md:px-[max(var(--spacing-section-x-md),calc((100%_-_var(--container-content))/2))] py-4 lg:h-16 lg:py-3">
+        <div className={`flex w-full items-center justify-between max-md:px-4 ${NAV_GUTTER} py-4 lg:h-16 lg:py-3`}>
           <Logo light={!solid} />
 
           {/* Desktop nav links */}
@@ -572,6 +578,8 @@ export default function SiteHeader({
                   className={`engage-viewport relative overflow-hidden ${trackAnim ? "is-animating" : ""}`}
                   style={{ height: panelHeights[menuIndex] }}
                 >
+                  {/* Ways to Engage drops its sidebar below xl */}
+                  <div aria-hidden className={`${MENU_RAIL_BACKDROP} ${shownMenu === "engage" ? "max-xl:hidden" : ""}`} />
                   {MENU_KEYS.map((key, i) => (
                     <div
                       key={key}

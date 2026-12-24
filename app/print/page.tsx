@@ -56,10 +56,10 @@ const SEND = [
 ];
 
 const TEAMS = [
-  { image: img("09e52174ea"), alt: "A brochure left on a meeting table", moment: "SALES", offer: "The leave-behind", where: "Brochures and one-sheets" },
-  { image: img("fbbeda2712"), alt: "Someone opening a printed invitation", moment: "MARKETING", offer: "The mail they open", where: "Postcards and invites" },
-  { image: img("9015b32edc"), alt: "A welcome card held over a desk", moment: "HR", offer: "The first-day guide", where: "Booklets and welcome cards" },
-  { image: img("97e6847e88"), alt: "A flyer in a stand at a busy event", moment: "EVENTS", offer: "The table handout", where: "Flyers and programs" },
+  { image: img("09e52174ea"), alt: "A brochure left on a meeting table", href: "/impact/sales", moment: "SALES", offer: "The leave-behind", where: "Brochures and one-sheets" },
+  { image: img("fbbeda2712"), alt: "Someone opening a printed invitation", href: "/impact/marketing", moment: "MARKETING", offer: "The mail they open", where: "Postcards and invites" },
+  { image: img("9015b32edc"), alt: "A welcome card held over a desk", href: "/impact/hr", moment: "HR", offer: "The first-day guide", where: "Booklets and welcome cards" },
+  { image: img("97e6847e88"), alt: "A flyer in a stand at a busy event", href: "/trade-shows", moment: "EVENTS", offer: "The table handout", where: "Flyers and programs" },
 ];
 
 const FAQ = [
@@ -125,6 +125,7 @@ export default function PrintPage() {
         captionColor="#16171b"
         title="From your file to their hands"
         gridColumns={3}
+        lively
         items={[
           { graphic: <ApproveCard alt="Spring brochure proof marked approved" />, title: "Approve the proof", description: "Send a finished file or a rough idea. Nothing prints until you sign off." },
           { graphic: mock("Stock", "Print in stock: brochures, thank-you cards and welcome booklets"), title: "Print some, stock the rest", description: "We store what you don't need yet, so your team never runs out mid-quarter." },

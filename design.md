@@ -2634,3 +2634,23 @@ Figma n9SjmDjzB1PeZAYJ5w43fr → **7963:9790** (final page, 1440 only), tab list
 **SEO** — no row in the SEO sheet yet, so metadata + FAQPage JSON-LD live in the page.
 
 **Before launch** — brand-owner approval for logos, photo licences, offer/price sign-off; the headline says "up to 50%" while some offers list higher.
+
+## Page connections for /print, /trade-shows and /perks (Figma 7998:11961)
+
+Ten places that link the three new pages to existing ones. No new tokens.
+
+- **/ways-to-engage hero** (`WteHero.tsx`): eight cards, two rows of four at `lg` (two columns at `md`, one below), gap 16, photo slot 319:220. Order matches the menu: Swag, Gifting, Hosted Experiences, Trade Shows & Events, Recognition, Snacks, Print, Stadium Perks. New photos `public/wte/hub2-{trade-shows,print,perks}.jpg` (800 × 552).
+- **Team page tabs** (`PillTabs` `links`, `impact/programLinks.ts`): underlined 16/24 SemiBold ink links, gap 24, under the bullets. New photos `journey-*` / `brand-*` in `public/impact/<team>/v2/`. Marketing (Event swag, Product launches), Sales (Prospecting, Meetings booked), CX (Customer events), Office admins (Company events), HR (Onboarding).
+- **/print "Who uses it"** and **/trade-shows "Where you show up"** tiles (`PhotoTile` `href`): the whole tile is the link.
+
+## Card motion (/perks, /trade-shows, /print)
+
+- `.card-motion` (globals.css): fades in on reveal, cascading left to right (70–100 ms per column). On hover `--shadow-card-hover` fades in (1.2 s) and the photo or mock-up (`.card-media`) scales to 1.025 (1.8 s). No movement in y (user preference): no lift, rise or drift.
+- Off under reduced motion and the "Pause animations" switch; hover effects only on hover-capable devices.
+
+## "Ways to Engage" menu spacing (8 groups)
+
+- All mega-menus (Ways to Engage, Impact by Team, The Proof) use the nav bar's side padding (`navGutter.ts`), so content starts at the logo and rails end at "Talk to sales" (user: never push a rail to the screen edge).
+- Four columns × two rows (CSS grid, column-major), columns 1 / 1 / 1.15 / 1, column gap 24 → 32 (from 1440), row gap 56, link gap 12, 32 top, 64 bottom.
+- The row's hover arrow takes no layout width, so labels wrap less.
+- The grey sidebar is 300 wide in all three menus (`MENU_RAIL_WIDTH`) and the header paints it over the drawer's full height (`MENU_RAIL_BACKDROP`). Ways to Engage still drops its sidebar below `xl`.

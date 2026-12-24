@@ -11,6 +11,7 @@ import PillTabs from "@/app/components/common/PillTabs";
 import TeamHero from "@/app/components/common/TeamHero";
 import VariableCardGrid from "@/app/components/common/VariableCardGrid";
 import { CASE_STUDIES } from "@/app/components/impact/caseStudies";
+import { SEE_PRINT, SEE_TRADE_SHOWS } from "@/app/components/impact/programLinks";
 import ImpactPageShell, { TeamDivider } from "@/app/components/impact/ImpactPageShell";
 import OfficeNeedsBoard from "@/app/components/impact/OfficeNeedsBoard";
 import { LINKS, G2_RATING } from "@/app/components/impact/shared";
@@ -25,7 +26,7 @@ import problemInventory from "@/public/impact/office-admins/v2/problem-inventory
 import problemInvoices from "@/public/impact/office-admins/v2/problem-invoices.webp";
 import journeyNewHires from "@/public/impact/office-admins/v2/journey-new-hires.webp";
 import journeyEmployeeGifts from "@/public/impact/office-admins/v2/journey-employee-gifts.webp";
-import journeyCompanyEvents from "@/public/impact/office-admins/v2/journey-company-events.webp";
+import journeyCompanyEvents from "@/public/impact/office-admins/v2/journey-company-events-banners.webp";
 import journeyExecutive from "@/public/impact/office-admins/v2/journey-executive.webp";
 import engageRecognition from "@/public/impact/hr/v2/hr-engage-recognition.webp";
 import engageSwag from "@/public/impact/hr/v2/hr-engage-swag.webp";
@@ -160,9 +161,10 @@ export default function OfficeAdminsPage() {
             tab: "Company events",
             title: "Get teams ready for company events",
             description: "Coordinate what teams need before, during, and after company events.",
-            bullets: ["Event swag", "Snacks and treats", "Individual or bulk sends"],
+            bullets: ["Event swag", "Snacks and treats", "Banners, signage, and programs"],
+            links: [SEE_TRADE_SHOWS, SEE_PRINT],
             image: journeyCompanyEvents,
-            imageAlt: "A woman labelling stacks of branded hoodies by size ahead of a company event",
+            imageAlt: "Three branded pull-up banners standing in a lobby",
           },
           {
             id: "executive-requests",

@@ -16,6 +16,7 @@ import { CASE_STUDIES } from "@/app/components/impact/caseStudies";
 import DealRail from "@/app/components/impact/DealRail";
 import { EnterAddressGraphic, FollowUpGraphic } from "@/app/components/impact/SalesGraphics";
 import FrictionChooseGift from "@/app/components/cards/impact-sales/FrictionChooseGift";
+import { SEE_PRINT } from "@/app/components/impact/programLinks";
 import ImpactPageShell, { TeamDivider } from "@/app/components/impact/ImpactPageShell";
 import { LINKS, G2_RATING } from "@/app/components/impact/shared";
 
@@ -23,8 +24,8 @@ import problemSpend from "@/public/impact/sales/v2/problem-spend.webp";
 import problemAddresses from "@/public/impact/sales/v2/problem-addresses.webp";
 import problemStages from "@/public/impact/sales/v2/problem-stages.webp";
 import problemResults from "@/public/impact/sales/v2/problem-results.webp";
-import journeyProspecting from "@/public/impact/sales/v2/journey-prospecting.webp";
-import journeyMeetings from "@/public/impact/sales/v2/journey-meetings.webp";
+import journeyProspecting from "@/public/impact/sales/v2/journey-prospecting-mail.webp";
+import journeyMeetings from "@/public/impact/sales/v2/journey-meetings-brochures.webp";
 import journeyDeal from "@/public/impact/sales/v2/journey-deal-progression.webp";
 import journeyClosedWon from "@/public/impact/sales/v2/journey-closed-won.webp";
 import journeyRenewal from "@/public/impact/sales/v2/journey-renewal.webp";
@@ -153,20 +154,22 @@ export default function SalesPage() {
               name: "Prospecting",
               tab: "Prospecting",
               title: "Make outreach stand out",
-              description: "Give priority prospects a reason to engage with your outreach.",
-              bullets: ["Personalized sends", "Recipient gift choice", "No address needed upfront"],
+              description: "Give priority prospects a gift or a printed piece worth opening.",
+              bullets: ["Personalized sends", "Recipient gift choice", "Direct mail and postcards"],
+              links: [SEE_PRINT],
               image: journeyProspecting,
-              imageAlt: "A sales rep preparing outreach on a laptop",
+              imageAlt: "A printed invitation beside its envelope",
             },
             {
               id: "meetings-booked",
               name: "Meetings booked",
               tab: "Meetings booked",
               title: "Keep the conversation going",
-              description: "Build on the conversation with a timely follow-up after the meeting.",
-              bullets: ["Send directly to prospects", "25K+ gift options", "Recipients enter addresses"],
+              description: "Follow up with a timely gift, or a brochure that stays on their desk.",
+              bullets: ["Send directly to prospects", "25K+ gift options", "Brochures and folders"],
+              links: [SEE_PRINT],
               image: journeyMeetings,
-              imageAlt: "A sales rep following up after a meeting",
+              imageAlt: "A branded presentation folder and brochures on a table",
             },
             {
               id: "deal-progression",

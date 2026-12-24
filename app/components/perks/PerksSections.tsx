@@ -35,9 +35,9 @@ export function PerksYear() {
     <section className={SECTION}>
       <div className={INNER}>
         <SectionIntro caption="One pass, all year" title="There's always something to use it on" />
-        <div data-animation="reveal" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SEASONS.map((s) => (
-            <PhotoTile key={s.moment} {...s} className="h-[20rem] lg:h-[26.25rem]" sizes="(min-width: 1024px) 19rem, (min-width: 640px) 46vw, 92vw" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {SEASONS.map((s, i) => (
+            <PhotoTile key={s.moment} {...s} delay={i * 90} className="h-[20rem] lg:h-[26.25rem]" sizes="(min-width: 1024px) 19rem, (min-width: 640px) 46vw, 92vw" />
           ))}
         </div>
       </div>
@@ -120,11 +120,13 @@ export function PerksWays() {
     <section id="passes" className={SECTION}>
       <div className={INNER}>
         <SectionIntro caption="Two ways to give it" title="Buy it for everyone, or let them choose" />
-        <div data-animation="reveal" className={`flex flex-col gap-2 md:gap-4 ${TRAY}`}>
+        <div className={`flex flex-col gap-2 md:gap-4 ${TRAY}`}>
           <div className="grid grid-cols-1 gap-2 md:gap-4 lg:grid-cols-2">
-            <div className={`flex flex-col p-2 ${CARD}`}>
+            <div data-animation="reveal" className={`card-motion flex flex-col p-2 ${CARD}`}>
               <div className="relative aspect-[3/2] overflow-hidden rounded-2xl">
-                <Image src={team} alt="Colleagues talking together in an office" fill sizes="(min-width: 1024px) 38rem, 92vw" className="object-cover" />
+                <div className="card-media absolute inset-0">
+                  <Image src={team} alt="Colleagues talking together in an office" fill sizes="(min-width: 1024px) 38rem, 92vw" className="object-cover" />
+                </div>
                 <div className="absolute bottom-[6%] left-[4%] w-[62%] md:w-[48%]">
                   <VectorCard src="/cards/perks/PassSent.svg" alt="12-month Perk Pass sent to all 240 employees" width={289} height={77} />
                 </div>
@@ -136,9 +138,9 @@ export function PerksWays() {
                 cta={<PillLink label="Book a call" href="/book-a-call" />}
               />
             </div>
-            <div className={`flex flex-col p-2 ${CARD}`}>
+            <div data-animation="reveal" data-reveal-delay={120} className={`card-motion flex flex-col p-2 ${CARD}`}>
               {/* on phones the picker is zoomed to fill the panel */}
-              <div className="relative overflow-hidden rounded-2xl bg-pricing-cell max-sm:aspect-square sm:aspect-[3/2]">
+              <div className="card-media relative overflow-hidden rounded-2xl bg-pricing-cell max-sm:aspect-square sm:aspect-[3/2]">
                 <div className="absolute top-1/2 w-full -translate-y-1/2 max-sm:-left-1/4 max-sm:w-[150%]">
                   <PassPicker alt="Adding a 12-month Perk Pass at checkout: points are applied first and a card covers the rest" />
                 </div>
@@ -151,7 +153,7 @@ export function PerksWays() {
               />
             </div>
           </div>
-          <div className={`flex flex-col items-start gap-6 p-6 md:flex-row md:items-center md:justify-between md:p-8 ${CARD}`}>
+          <div data-animation="reveal" className={`card-motion flex flex-col items-start gap-6 p-6 md:flex-row md:items-center md:justify-between md:p-8 ${CARD}`}>
             <p className="flex shrink-0 flex-col gap-1">
               <span className="font-sans text-[1rem] font-semibold leading-6 text-pricing-ink">Starting at</span>
               <span className="font-display text-heading-xl text-pricing-ink">$5</span>
@@ -180,6 +182,7 @@ export function PerksHr() {
       captionColor="#16171b"
       title="Nothing extra to run"
       gridColumns={3}
+      lively
       items={[
         {
           graphic: card("Platform", "Swag, Recognition, Gifting and Perks all active in one platform"),

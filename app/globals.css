@@ -138,6 +138,9 @@
 }
 
 @theme {
+  /* lifted card (design.md "Card motion") */
+  --shadow-card-hover: 0 0.75rem 1.75rem -0.75rem rgb(22 23 27 / 0.12), 0 0.125rem 0.5rem rgb(22 23 27 / 0.05);
+
   /* ===== Colors (Figma variables) ===== */
   --color-brand-hero: #181818; /* color/brand/hero */
   --color-hero-body: #cccccc; /* hero supporting copy (Figma 5552:9939) */
@@ -1292,4 +1295,32 @@ body {
    footer "Cookie Preferences" link (ConsentManager → Osano.cm.showDrawer). The consent banner/dialog is untouched. */
 .osano-cm-widget {
   display: none !important;
+}
+
+/* Card motion for /perks, /trade-shows and /print (design.md "Card motion").
+   .card-motion: fades in when revealed; on hover a soft shadow settles and its
+   photo or mock-up (.card-media) eases slightly closer. Nothing moves in y. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-motion,
+  [data-animation="reveal"][data-reveal-size].card-motion {
+    transition:
+      opacity 1s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s),
+      box-shadow 1.2s ease;
+  }
+  .card-motion > img,
+  .card-motion .card-media > * {
+    transition: scale 1.8s cubic-bezier(0.25, 0.6, 0.35, 1);
+  }
+  @media (hover: hover) {
+    .card-motion:hover {
+      box-shadow: var(--shadow-card-hover);
+    }
+    .card-motion:hover > img,
+    .card-motion:hover .card-media > * {
+      scale: 1.025;
+    }
+  }
+  a.card-motion:focus-visible > img {
+    scale: 1.025;
+  }
 }

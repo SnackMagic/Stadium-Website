@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { externalLinkProps } from "@/app/lib/links";
 import MenuImage from "./MenuImage";
+import { MENU_RAIL_WIDTH, NAV_GUTTER } from "./navGutter";
 import type { StaticImageData } from "next/image";
 
 /* Shared mega-menu shell — the one skeleton every nav dropdown uses, so the
@@ -13,9 +14,7 @@ import type { StaticImageData } from "next/image";
 
 export function MenuShell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-section">
-      <div className="menu-trim flex flex-col gap-6 px-section-x-lg pt-8 pb-[5.25rem]">{children}</div>
-    </div>
+    <div className={`menu-trim flex w-full flex-col gap-6 pt-8 pb-[5.25rem] ${NAV_GUTTER}`}>{children}</div>
   );
 }
 
@@ -124,7 +123,7 @@ export function MenuFeaturePanel({
   external?: boolean;
 }) {
   return (
-    <div className="-mt-8 -mb-[5.25rem] flex w-[18.75rem] shrink-0 flex-col gap-6 self-stretch bg-[#f2f2f2] px-6 py-8">
+    <div className={`-mt-8 -mb-[5.25rem] flex shrink-0 flex-col gap-6 self-stretch bg-[#f2f2f2] px-6 py-8 ${MENU_RAIL_WIDTH}`}>
       <p className="font-sans text-[0.75rem] font-semibold uppercase leading-4 tracking-[0.0156rem] text-[#1b1b1b]">
         {eyebrow}
       </p>

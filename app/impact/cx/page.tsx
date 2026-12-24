@@ -14,6 +14,7 @@ import TeamHero from "@/app/components/common/TeamHero";
 import VariableCardGrid from "@/app/components/common/VariableCardGrid";
 import { CASE_STUDIES } from "@/app/components/impact/caseStudies";
 import GrowthSteps from "@/app/components/impact/GrowthSteps";
+import { SEE_TRADE_SHOWS } from "@/app/components/impact/programLinks";
 import ImpactPageShell, { TeamDivider } from "@/app/components/impact/ImpactPageShell";
 import { LINKS, G2_RATING } from "@/app/components/impact/shared";
 
@@ -24,7 +25,7 @@ import problemRecurring from "@/public/impact/cx/v2/problem-recurring.webp";
 import journeyOnboarding from "@/public/impact/cx/v2/journey-onboarding.webp";
 import journeyMilestones from "@/public/impact/cx/v2/journey-milestones.webp";
 import journeyAppreciation from "@/public/impact/cx/v2/journey-appreciation.webp";
-import journeyEvents from "@/public/impact/cx/v2/journey-events.webp";
+import journeyEvents from "@/public/impact/cx/v2/journey-events-backdrop.webp";
 import journeyResolution from "@/public/impact/cx/v2/journey-resolution.webp";
 import journeyRenewal from "@/public/impact/cx/v2/journey-renewal.webp";
 import engageRecognition from "@/public/impact/hr/v2/hr-engage-recognition.webp";
@@ -170,9 +171,10 @@ export default function CxPage() {
               tab: "Customer events",
               title: "Bring the event to them",
               description: "Give customers something to enjoy before, during, or after a virtual or in-person event.",
-              bullets: ["Event kits", "Individual or bulk sends", "Branded options"],
+              bullets: ["Event kits", "Individual or bulk sends", "Signage and step and repeats"],
+              links: [SEE_TRADE_SHOWS],
               image: journeyEvents,
-              imageAlt: "A customer enjoying an event kit",
+              imageAlt: "A branded step and repeat at an evening event",
             },
             {
               id: "resolution",

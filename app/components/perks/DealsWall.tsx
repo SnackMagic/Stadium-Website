@@ -61,8 +61,15 @@ export default function DealsWall() {
             <div key={tab.id} id={`deals-${tab.id}`} hidden={i !== active} className="teams-panel-in rounded-3xl bg-pricing-cell p-2 md:rounded-[2rem] md:p-4">
               <ul aria-label={`${tab.label} deals`} className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
                 {tab.deals.map((deal, n) => (
-                  <li key={deal.brand} className={`flex min-w-0 flex-col rounded-2xl bg-white p-1.5 md:rounded-3xl md:p-2 ${n >= MOBILE_COUNT && !expanded ? "max-md:hidden" : ""}`}>
-                    <div className="relative aspect-[284/176] overflow-hidden rounded-xl md:rounded-2xl">
+                  <li
+                    /* className stays constant: React rewriting it would drop .is-revealed */
+                    key={deal.brand}
+                    data-animation="reveal"
+                    data-reveal-delay={(n % 4) * 70}
+                    data-extra={n >= MOBILE_COUNT && !expanded ? "" : undefined}
+                    className="card-motion flex min-w-0 flex-col rounded-2xl bg-white p-1.5 max-md:data-extra:hidden md:rounded-3xl md:p-2"
+                  >
+                    <div className="card-media relative aspect-[284/176] overflow-hidden rounded-xl md:rounded-2xl">
                       <Image src={deal.image} alt="" fill sizes="(min-width: 1024px) 19rem, (min-width: 768px) 30vw, 46vw" className="object-cover" />
                     </div>
                     <div className="flex flex-col gap-2 px-2 pt-3 pb-3 md:px-4 md:pt-4">

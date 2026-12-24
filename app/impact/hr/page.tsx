@@ -15,6 +15,7 @@ import VariableCardGrid from "@/app/components/common/VariableCardGrid";
 import { CASE_STUDIES } from "@/app/components/impact/caseStudies";
 import MomentsBento from "@/app/components/impact/MomentsBento";
 import KudosToast from "@/app/components/impact/KudosToast";
+import { SEE_PRINT } from "@/app/components/impact/programLinks";
 import ImpactPageShell, { TeamDivider } from "@/app/components/impact/ImpactPageShell";
 import { CASE_STUDY_CAPTION, HR_TOOLS, LINKS, G2_RATING } from "@/app/components/impact/shared";
 
@@ -22,7 +23,7 @@ import problem1 from "@/public/impact/hr/v2/problem-recognition.webp";
 import problem2 from "@/public/impact/hr/v2/problem-fragmented.webp";
 import problem3 from "@/public/impact/hr/v2/problem-manual.webp";
 import problem4 from "@/public/impact/hr/v2/problem-scale.webp";
-import tabOnboarding from "@/public/impact/hr/v2/journey-onboarding.webp";
+import tabOnboarding from "@/public/impact/hr/v2/journey-onboarding-kit.webp";
 import tabAnniversaries from "@/public/impact/hr/v2/journey-anniversaries.webp";
 import tabWellness from "@/public/impact/hr/v2/journey-wellness.webp";
 import tabBirthdays from "@/public/impact/hr/v2/journey-birthdays.webp";
@@ -198,9 +199,10 @@ export default function HrPage() {
             tab: "Onboarding",
             title: "Welcome them from day one",
             description: "Set up the experience once, and Stadium handles each new hire from there.",
-            bullets: ["Triggered from your HRIS", "Branded welcome kits", "Ships to 170+ countries"],
+            bullets: ["Triggered from your HRIS", "Welcome kits with printed cards", "Ships to 170+ countries"],
+            links: [SEE_PRINT],
             image: tabOnboarding,
-            imageAlt: "A new hire laughing with a colleague as he sets an ARCADE welcome kit box on her desk",
+            imageAlt: "An open welcome kit with a shirt, tumbler, notebook and printed welcome card",
           },
           {
             id: "anniversaries",

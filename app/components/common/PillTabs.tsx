@@ -2,6 +2,7 @@
 
 import type { StaticImageData } from "next/image";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import { useHashTabs } from "@/hooks/useHashTabs";
@@ -26,6 +27,8 @@ export type TabsShowcaseItem = {
   overlay?: ReactNode;
   href?: string;
   cta?: string;
+  /** underlined cross-links to related pages, shown in one row under the bullets */
+  links?: { label: string; href: string }[];
 };
 
 type TabsShowcaseProps = {
@@ -276,6 +279,21 @@ export default function PillTabs({
                     <span className="font-sans text-[0.9375rem] leading-[1.2] text-[#16171b]">
                       {bullet}
                     </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {!!item.links?.length && (
+              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                {item.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="font-sans text-[1rem] font-semibold leading-6 text-[#16171b] underline underline-offset-4 transition-opacity hover:opacity-70"
+                    >
+                      {link.label}
+                    </Link>
                   </li>
                 ))}
               </ul>

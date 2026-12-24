@@ -1,15 +1,15 @@
 /* /ways-to-engage · Hero — HUB (Figma n9SjmDjzB1PeZAYJ5w43fr → 5714:12443
    "V2 · Light editorial" hero).
 
-   Centred eyebrow + 56px Satoshi h1 (760 wide), then five category cards in a
-   row (1240 wide at 1440, gap 16). Every card is a link to its program page —
-   this page is the hub. All five visuals are photos cropped 243:216 (9:8);
+   Centred eyebrow + 56px Satoshi h1 (760 wide), then eight category cards in
+   two rows of four (gap 16), in the same order as the menu (Figma 7998:12000). Every card is a link to its program page —
+   this page is the hub. The visuals are photos in a 319:220 slot;
    Recognition carries a coded "Janine spent 2500 Kudos" confirmation chip.
    The chip is sized in cqw (px ÷ 2.43 of the 243px Figma image) so it scales
    with the card.
 
    Figma gives desktop only: mobile stacks the cards in one column, tablet
-   uses three columns (3 + 2). The trust-logo band that used to live in this
+   uses two columns. The trust-logo band that used to live in this
    hero is now the shared home-page <TrustBand /> rendered by the page.
 
    Figma stack (absolute y at 1440):
@@ -27,6 +27,9 @@ import swag from "@/public/wte/hub2-swag.jpg";
 import snacks from "@/public/wte/hub2-snacks.jpg";
 import gifting from "@/public/wte/hub2-gifting.jpg";
 import events from "@/public/wte/hub2-events.jpg";
+import tradeShows from "@/public/wte/hub2-trade-shows.jpg";
+import print from "@/public/wte/hub2-print.jpg";
+import perks from "@/public/wte/hub2-perks.jpg";
 
 type Card = {
   title: string;
@@ -38,25 +41,11 @@ type Card = {
 
 const CARDS: Card[] = [
   {
-    title: "Recognition",
-    body: "A reward that shows up at their door",
-    href: "/recognition",
-    img: recognition,
-    alt: "Two people pass a wrapped gift box tied with a purple ribbon at a front door",
-  },
-  {
     title: "Swag",
     body: "Design, storage, and shipping handled",
     href: "/swag",
     img: swag,
     alt: "A grey DevNest hoodie, cap and gift tag folded together",
-  },
-  {
-    title: "Snacks",
-    body: "Vegan, gluten-free, nut-free, and more",
-    href: "/snacks",
-    img: snacks,
-    alt: "An open Snackmagic box packed with snacks and drinks",
   },
   {
     title: "Gifting",
@@ -71,6 +60,41 @@ const CARDS: Card[] = [
     href: "/events",
     img: events,
     alt: "A woman paints at her laptop while joining a team video call",
+  },
+  {
+    title: "Trade Shows & Events",
+    body: "Booths, banners, and giveaways, shipped to the venue",
+    href: "/trade-shows",
+    img: tradeShows,
+    alt: "A trade show booth with a branded green backdrop and counter",
+  },
+  {
+    title: "Recognition",
+    body: "A reward that shows up at their door",
+    href: "/recognition",
+    img: recognition,
+    alt: "Two people pass a wrapped gift box tied with a purple ribbon at a front door",
+  },
+  {
+    title: "Snacks",
+    body: "Vegan, gluten-free, nut-free, and more",
+    href: "/snacks",
+    img: snacks,
+    alt: "An open Snackmagic box packed with snacks and drinks",
+  },
+  {
+    title: "Print",
+    body: "Brochures, mailers, and posters that match your brand",
+    href: "/print",
+    img: print,
+    alt: "A branded tri-fold brochure and two booklets on a wooden table",
+  },
+  {
+    title: "Stadium Perks",
+    body: "Everyday discounts for your whole team",
+    href: "/perks",
+    img: perks,
+    alt: "Colleagues chatting and laughing in an office",
   },
 ];
 
@@ -131,16 +155,16 @@ export default function WteHero() {
           <p className="font-sans text-[0.75rem] font-bold uppercase leading-[1.4] tracking-[0.1rem] text-[#6b6c71]">
             Ways to engage
           </p>
-          <h1 className="font-[family-name:var(--font-satoshi)] text-[2.5rem] leading-[1.04] tracking-[-0.0625rem] text-[#16171b] md:text-[3rem] lg:text-[3.5rem] lg:tracking-[-0.0875rem]">
+          <h1 className="font-[family-name:var(--font-satoshi)] text-[2.5rem] leading-[1.04] tracking-[-0.0625rem] text-balance text-[#16171b] md:text-[3rem] lg:text-[3.5rem] lg:tracking-[-0.0875rem]">
             Every way to show up for your people
           </h1>
         </div>
 
         <ul
           data-reveal-stagger="80"
-          className="grid w-full list-none grid-cols-1 gap-4 p-0 md:grid-cols-3 lg:grid-cols-5"
+          className="grid w-full list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 lg:grid-cols-4"
         >
-          {CARDS.map((c) => (
+          {CARDS.map((c, i) => (
             <li key={c.title} data-animation="reveal" className="flex">
               <Link
                 href={c.href}
@@ -154,14 +178,14 @@ export default function WteHero() {
                     {c.body}
                   </span>
                 </span>
-                <span className="relative mt-auto block aspect-[243/216] w-full overflow-hidden rounded-[1.25rem] [container-type:inline-size]">
+                <span className="relative mt-auto block aspect-[319/220] w-full overflow-hidden rounded-[1.25rem] [container-type:inline-size]">
                   <Image
                     src={c.img}
                     alt={c.alt ?? ""}
                     fill
                     quality={85}
-                    priority
-                    sizes="(min-width: 1024px) 18rem, (min-width: 768px) 30vw, 90vw"
+                    priority={i < 4}
+                    sizes="(min-width: 1024px) 22rem, (min-width: 768px) 45vw, 90vw"
                     className="select-none object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                   {c.title === "Recognition" && <KudosChip />}

@@ -56,6 +56,8 @@ type VariableCardGridProps = {
   /* "cover": every image fills one fixed-height slot (cropped) so cards with
      differently-shaped images line up — same height as the grey placeholder */
   imageFit?: "natural" | "cover";
+  /* cards cascade in and react to hover (.card-motion) — product-line pages */
+  lively?: boolean;
 };
 
 const GRID_COLUMNS = {
@@ -84,6 +86,7 @@ export default function VariableCardGrid({
   cta,
   bare = false,
   imageFit = "natural",
+  lively = false,
 }: VariableCardGridProps) {
   const sizes =
     gridColumns === 4
@@ -141,7 +144,7 @@ export default function VariableCardGrid({
 
         {/* Grid tray */}
         <div
-          data-animation="reveal"
+          data-animation={lively ? undefined : "reveal"}
           data-reveal-stagger="80"
           className={`w-full rounded-[2rem] bg-[#f2f2f2] p-4 ${narrow ? "max-w-[55rem]" : ""}`}
         >
@@ -150,14 +153,15 @@ export default function VariableCardGrid({
               <li
                 key={item.title ?? `${item.description ?? "card"}-${i}`}
                 data-animation="reveal"
-                className={`relative flex flex-col overflow-hidden rounded-[1.5rem] bg-white p-2 shadow-[0px_3px_6px_0px_rgba(0,0,0,0.06)] ${item.href ? "group" : ""}`}
+                data-reveal-delay={lively ? i * 100 : undefined}
+                className={`${lively ? "card-motion " : ""}relative flex flex-col overflow-hidden rounded-[1.5rem] bg-white p-2 shadow-[0px_3px_6px_0px_rgba(0,0,0,0.06)] ${item.href ? "group" : ""}`}
               >
                 {!media ? null : item.image || item.graphic ? (
                   <div
                     className={
                       imageStyle === "panel"
-                        ? `overflow-hidden rounded-t-lg rounded-b-3xl ${PANEL_SHADOW}`
-                        : "overflow-hidden rounded-[1.25rem]"
+                        ? `card-media overflow-hidden rounded-t-lg rounded-b-3xl ${PANEL_SHADOW}`
+                        : "card-media overflow-hidden rounded-[1.25rem]"
                     }
                   >
                     {item.graphic ? (

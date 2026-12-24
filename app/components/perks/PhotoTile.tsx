@@ -2,6 +2,7 @@
    Used by the /perks hero collage and the "One pass, all year" row. */
 
 import Image, { type StaticImageData } from "next/image";
+import Link from "next/link";
 
 export type PhotoTileProps = {
   image: StaticImageData | string;
@@ -16,12 +17,22 @@ export type PhotoTileProps = {
   eager?: boolean;
   /* when set, the tile plays the hero entrance after this many ms */
   enterDelay?: number;
+  /* makes the whole tile a link */
+  href?: string;
+  /* reveal delay in ms (tiles without a hero entrance) */
+  delay?: number;
 };
 
-export default function PhotoTile({ image, alt, moment, offer, where, className, sizes, eager = false, enterDelay }: PhotoTileProps) {
+export default function PhotoTile({ image, alt, moment, offer, where, className, sizes, eager = false, enterDelay, href, delay = 0 }: PhotoTileProps) {
+  const Tile = href ? Link : "div";
   return (
-    <div
-      className={`relative flex flex-col justify-end gap-1 overflow-hidden rounded-3xl p-4 text-white md:p-5 ${enterDelay === undefined ? "" : "hero-card-in"} ${className}`}
+    <Tile
+      href={href as string}
+      data-animation={enterDelay === undefined ? "reveal" : undefined}
+      data-reveal-delay={enterDelay === undefined ? delay : undefined}
+      className={`card-motion relative flex flex-col justify-end gap-1 overflow-hidden rounded-3xl p-4 text-white md:p-5 ${enterDelay === undefined ? "" : "hero-card-in"} ${
+        href ? "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pricing-ink" : ""
+      } ${className}`}
       style={enterDelay === undefined ? undefined : { animationDelay: `${enterDelay}ms` }}
     >
       <Image src={image} alt={alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} className="object-cover" />
@@ -29,6 +40,6 @@ export default function PhotoTile({ image, alt, moment, offer, where, className,
       <p className="relative font-sans text-[0.75rem] font-semibold leading-4">{moment}</p>
       <p className="relative font-display text-[1.125rem] font-bold leading-6 md:text-pass-title">{offer}</p>
       <p className="relative font-sans text-small font-semibold md:text-[1rem] md:leading-6">{where}</p>
-    </div>
+    </Tile>
   );
 }

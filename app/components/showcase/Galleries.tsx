@@ -18,11 +18,12 @@ export function Bento({ items, ...intro }: Intro & { items: Shot[] }) {
     <section className={SECTION}>
       <div className={INNER}>
         <SectionIntro {...intro} />
-        <div data-animation="reveal" className="grid grid-cols-2 gap-3 lg:grid-cols-[656fr_296fr_296fr] lg:gap-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-[656fr_296fr_296fr] lg:gap-4">
           {items.map((item, i) => (
             <LabelTile
               key={item.label}
               {...item}
+              delay={i * 80}
               className={i === 0 ? "col-span-2 aspect-square sm:aspect-[3/2] lg:col-span-1 lg:row-span-2 lg:aspect-auto" : "aspect-[296/300]"}
               sizes={i === 0 ? "(min-width: 1024px) 42rem, 92vw" : "(min-width: 1024px) 19rem, 46vw"}
             />
@@ -38,9 +39,9 @@ export function Range({ items, ...intro }: Intro & { items: Shot[] }) {
     <section className={SECTION}>
       <div className={INNER}>
         <SectionIntro {...intro} />
-        <div data-animation="reveal" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {items.map((item) => (
-            <LabelTile key={item.label} {...item} className="aspect-[308/296]" sizes="(min-width: 1024px) 19rem, 46vw" />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          {items.map((item, i) => (
+            <LabelTile key={item.label} {...item} delay={(i % 4) * 80} className="aspect-[308/296]" sizes="(min-width: 1024px) 19rem, 46vw" />
           ))}
         </div>
       </div>
@@ -48,16 +49,16 @@ export function Range({ items, ...intro }: Intro & { items: Shot[] }) {
   );
 }
 
-export type Moment = { image: string | StaticImageData; alt: string; moment: string; offer: string; where: string };
+export type Moment = { image: string | StaticImageData; alt: string; moment: string; offer: string; where: string; href?: string };
 
 export function Moments({ items, ...intro }: Intro & { items: Moment[] }) {
   return (
     <section className={SECTION}>
       <div className={INNER}>
         <SectionIntro {...intro} />
-        <div data-animation="reveal" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map((item) => (
-            <PhotoTile key={item.offer} {...item} className="h-[20rem] lg:h-[26.25rem]" sizes="(min-width: 1024px) 19rem, (min-width: 640px) 46vw, 92vw" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map((item, i) => (
+            <PhotoTile key={item.offer} {...item} delay={i * 90} className="h-[20rem] lg:h-[26.25rem]" sizes="(min-width: 1024px) 19rem, (min-width: 640px) 46vw, 92vw" />
           ))}
         </div>
       </div>

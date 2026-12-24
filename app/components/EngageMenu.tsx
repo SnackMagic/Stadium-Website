@@ -12,6 +12,7 @@
 
 import { type StaticImageData } from "next/image";
 import MenuImage from "./MenuImage";
+import { MENU_RAIL_WIDTH, NAV_GUTTER } from "./navGutter";
 import { externalLinkProps } from "@/app/lib/links";
 import holidayGuide from "@/public/menu/holiday-gift-guide.jpg";
 import anniversaryImg from "@/public/menu/blog-work-anniversary-messages.jpg";
@@ -368,12 +369,10 @@ const SPECTRUM_WIPE =
 
 /* Group: 12px-Bold-1px heading (arrow-reveal) · 1px underline (per-vertical
    accent wipe, #d9d9d9 at rest) · 28px icon rows @ 8px. gap 16 throughout. */
-function GroupBlock({ group, minRow = false }: { group: Group; minRow?: boolean }) {
+function GroupBlock({ group }: { group: Group }) {
   const wipe = GROUP_WIPE[group.label] ?? SPECTRUM_WIPE;
   return (
-    /* minRow = first group of a two-group column: fixed 272px tall so the
-       second row top-aligns across columns (Figma 7975:10342) */
-    <div className={`group/col flex flex-col gap-4 ${minRow ? "min-h-[17rem]" : ""}`}>
+    <div className="group/col flex min-w-0 flex-col gap-4">
       <a
         href={group.href ?? "#"}
         aria-label={`View all ${group.label}`}
@@ -387,20 +386,21 @@ function GroupBlock({ group, minRow = false }: { group: Group; minRow?: boolean 
       <span aria-hidden className="relative block h-px w-full bg-[#d9d9d9]">
         <span className={`absolute inset-0 origin-left scale-x-0 ${wipe} transition-transform duration-500 ease-out group-hover/col:scale-x-100`} />
       </span>
-      <ul className="engage-group flex flex-col gap-2">
+      <ul className="engage-group flex flex-col gap-3">
         {group.items.map(({ label, Icon, href }) => (
           <li key={label}>
             <a
               href={href ?? "#"}
               {...externalLinkProps(href)}
-              className="engage-row flex h-7 items-start gap-3 font-sans text-[0.875rem] font-normal leading-5 text-grey-600"
+              className="engage-row flex min-h-7 items-start gap-3 font-sans text-[0.875rem] font-normal leading-5 text-grey-600"
             >
               <span className="flex size-5 shrink-0 items-center justify-center">
                 <Icon className="size-4 text-grey-600" />
               </span>
               <span>{label}</span>
-              {/* arrow reveals on hover only — never a constant */}
-              <ArrowRight className="engage-arrow size-3.5 shrink-0 text-grey-600 mt-0.5" />
+              {/* arrow reveals on hover only — never a constant. The negative margin
+                  gives it no layout width, so it never forces a label to wrap. */}
+              <ArrowRight className="engage-arrow -mr-[1.625rem] size-3.5 shrink-0 text-grey-600 mt-0.5" />
             </a>
           </li>
         ))}
@@ -435,9 +435,9 @@ function RailEyebrow({ children }: { children: string }) {
 
 function RightRail() {
   return (
-    <div className="flex w-[16.25rem] shrink-0 flex-col gap-8 max-xl:hidden self-stretch bg-[#f2f2f2] px-6 py-8">
+    <div className={`flex shrink-0 flex-col gap-8 self-stretch bg-[#f2f2f2] px-6 py-8 max-xl:hidden ${MENU_RAIL_WIDTH}`}>
       {/* Latest block */}
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <RailEyebrow>Latest at Stadium</RailEyebrow>
         <a
           href={LATEST.href}
@@ -459,7 +459,7 @@ function RightRail() {
       </div>
 
       {/* Popular block */}
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <RailEyebrow>Popular</RailEyebrow>
         <div className="flex flex-col gap-1">
           {POPULAR.map(({ title, href, image }) => (
@@ -485,25 +485,17 @@ function RightRail() {
 
 export default function EngageMenu() {
   return (
-    <div className="mx-auto w-full max-w-section">
-      {/* container: gap 45 (main ↔ rail), 120 side padding */}
-      <div className="flex gap-6 px-6 xl:px-16">
-        {/* main: four equal columns, 32 top/bottom pad */}
-        <div className="grid min-w-0 flex-1 grid-cols-4 items-start gap-5 py-8">
-          {COLUMNS.map((groups, i) => (
-            <div key={i} className="flex min-w-0 flex-col gap-[2.8125rem]">
-              {groups.map((group, gi) => (
-                <GroupBlock
-                  key={group.label}
-                  group={group}
-                  minRow={groups.length > 1 && gi === 0}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-        <RightRail />
+    /* gap 24 (main ↔ rail); the rail stretches the full height of the drawer */
+    <div className={`flex w-full gap-6 ${NAV_GUTTER}`}>
+      {/* main: four columns × two rows, filled column by column, so the second
+          row lines up across columns. Hosted Experiences gets a little more
+          width for its longest label. */}
+      <div className="grid min-w-0 flex-1 grid-flow-col grid-cols-[1fr_1fr_1.15fr_1fr] grid-rows-[auto_auto] items-start gap-x-6 gap-y-14 pt-8 pb-16 min-[90rem]:gap-x-8">
+        {COLUMNS.flat().map((group) => (
+          <GroupBlock key={group.label} group={group} />
+        ))}
       </div>
+      <RightRail />
     </div>
   );
 }

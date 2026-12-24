@@ -58,9 +58,9 @@ const FLOOR = [
 ];
 
 const EVENTS = [
-  { image: img("d6d652b3e9"), alt: "A busy exhibition hall seen from above", moment: "TRADE SHOWS", offer: "Stand out in the hall", where: "Displays, counters, table throws" },
+  { image: img("d6d652b3e9"), alt: "A busy exhibition hall seen from above", href: "/impact/marketing#event-swag", moment: "TRADE SHOWS", offer: "Stand out in the hall", where: "Displays, counters, table throws" },
   { image: img("0ed05250a8"), alt: "A conference stage with a branded backdrop", moment: "CONFERENCES", offer: "Set the stage", where: "Backdrops, signage, lanyards" },
-  { image: img("e23d819935"), alt: "Guests talking at an evening event", moment: "CUSTOMER EVENTS", offer: "Make the room yours", where: "Step and repeats, gifts" },
+  { image: img("e23d819935"), alt: "Guests talking at an evening event", href: "/impact/cx#customer-events", moment: "CUSTOMER EVENTS", offer: "Make the room yours", where: "Step and repeats, gifts" },
   { image: img("e8fd18e0b1"), alt: "A feather flag and canopy tent outdoors", moment: "OUTDOOR AND POP-UPS", offer: "Get spotted from afar", where: "Tents and feather flags" },
 ];
 
@@ -124,6 +124,7 @@ export default function TradeShowsPage() {
         captionColor="#16171b"
         title="Planned back from your show date"
         gridColumns={3}
+        lively
         items={[
           { graphic: <ApproveCard alt="Booth display artwork marked approved" />, title: "Approve the booth", description: "Send your artwork or just your logo. You see every piece before we make it." },
           { graphic: mock("Venue", "Booth display, banners and flags, and giveaways all at the venue"), title: "Find it at the venue", description: "Everything ships straight to the hall or hotel, timed to land before setup." },
@@ -134,9 +135,9 @@ export default function TradeShowsPage() {
       <section className={SECTION}>
         <div className={INNER}>
           <SectionIntro caption="Behind your booth" title="Ready before the doors open" description="Printed, packed, and labeled with your booth number." />
-          <div data-animation="reveal" className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:gap-4">
-            {BEHIND.map((b) => (
-              <LabelTile key={b.label} {...b} className="aspect-[416/340]" sizes="(min-width: 768px) 26rem, 92vw" />
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:gap-4">
+            {BEHIND.map((b, i) => (
+              <LabelTile key={b.label} {...b} delay={i * 90} className="aspect-[416/340]" sizes="(min-width: 768px) 26rem, 92vw" />
             ))}
           </div>
         </div>

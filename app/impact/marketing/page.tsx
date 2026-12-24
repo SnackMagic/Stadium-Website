@@ -15,6 +15,7 @@ import { CASE_STUDIES } from "@/app/components/impact/caseStudies";
 import CampaignKit from "@/app/components/impact/CampaignKit";
 import { ConnectedToolsGraphic, RecipientActivityGraphic } from "@/app/components/impact/IntegrationGraphics";
 import TriggerSends from "@/app/components/cards/impact-marketing/TriggerSends";
+import { SEE_PRINT, SEE_TRADE_SHOWS } from "@/app/components/impact/programLinks";
 import ImpactPageShell, { TeamDivider } from "@/app/components/impact/ImpactPageShell";
 import { LINKS, G2_RATING } from "@/app/components/impact/shared";
 
@@ -27,10 +28,10 @@ import problemData from "@/public/impact/marketing/v2/problem-data.webp";
 import problemInventory from "@/public/impact/marketing/v2/problem-inventory.webp";
 import problemShipping from "@/public/impact/marketing/v2/problem-shipping.webp";
 import problemVendors from "@/public/impact/marketing/v2/problem-vendors.webp";
-import brandEventSwag from "@/public/impact/marketing/v2/brand-event-swag.webp";
+import brandEventSwag from "@/public/impact/marketing/v2/brand-event-booth.webp";
 import brandAbm from "@/public/impact/marketing/v2/brand-abm.webp";
 import brandWebinar from "@/public/impact/marketing/v2/brand-webinar.webp";
-import brandLaunches from "@/public/impact/marketing/v2/brand-launches.webp";
+import brandLaunches from "@/public/impact/marketing/v2/brand-launch-print.webp";
 import brandFieldKits from "@/public/impact/marketing/v2/brand-field-kits.webp";
 import brandAdvocacy from "@/public/impact/marketing/v2/brand-advocacy.webp";
 
@@ -139,10 +140,11 @@ export default function MarketingPage() {
             name: "Event swag",
             tab: "Event swag",
             title: "Show up event-ready",
-            description: "Send branded merchandise and kits directly to the venue.",
-            bullets: ["Bulk and custom kits", "Direct-to-venue delivery", "Easy to reorder"],
+            description: "Send the booth, banners, and branded kits directly to the venue.",
+            bullets: ["Booth displays, banners, and signage", "Bulk and custom kits", "Direct-to-venue delivery"],
+            links: [SEE_TRADE_SHOWS],
             image: brandEventSwag,
-            imageAlt: "Event staff unpacking branded merchandise kits behind a booth counter",
+            imageAlt: "A finished trade show booth with a branded backdrop and counter",
           },
           {
             id: "abm-gifts",
@@ -169,10 +171,11 @@ export default function MarketingPage() {
             name: "Product launches",
             tab: "Product launches",
             title: "Bring launches to life",
-            description: "Coordinate branded sends for customers, partners, press, and teams.",
-            bullets: ["Multiple audiences", "Coordinated sends", "Consistent branding"],
+            description: "Coordinate branded sends and printed pieces for customers, partners, press, and teams.",
+            bullets: ["Multiple audiences", "Mailers, posters, and lookbooks", "Consistent branding"],
+            links: [SEE_PRINT],
             image: brandLaunches,
-            imageAlt: "Two colleagues arranging branded launch kits and printed cards on a worktable",
+            imageAlt: "A matching set of printed launch pieces and stickers",
           },
           {
             id: "field-kits",

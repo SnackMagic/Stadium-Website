@@ -22,10 +22,10 @@ export default function PhotoCardTray({
   bare?: boolean;
 }) {
   return (
-    <ul data-animation="reveal" className={`grid grid-cols-1 gap-2 md:gap-4 ${COLUMNS[columns]} ${bare ? "" : TRAY}`}>
-      {items.map((item) => (
-        <li key={item.title} id={item.id} className={`flex scroll-mt-28 flex-col p-2 ${CARD}`}>
-          <div className={`relative overflow-hidden rounded-xl md:rounded-2xl ${ratio}`}>
+    <ul className={`grid grid-cols-1 gap-2 md:gap-4 ${COLUMNS[columns]} ${bare ? "" : TRAY}`}>
+      {items.map((item, i) => (
+        <li key={item.title} id={item.id} data-animation="reveal" data-reveal-delay={(i % columns) * 90} className={`card-motion flex scroll-mt-28 flex-col p-2 ${CARD}`}>
+          <div className={`card-media relative overflow-hidden rounded-xl md:rounded-2xl ${ratio}`}>
             <Image src={item.image} alt={item.alt} fill sizes={columns === 2 ? "(min-width: 768px) 38rem, 92vw" : "(min-width: 1024px) 25rem, (min-width: 640px) 46vw, 92vw"} className="object-cover" />
           </div>
           <div className="flex flex-col gap-2 px-3 pb-4 pt-4 md:px-5 md:pb-5">
