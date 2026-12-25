@@ -141,7 +141,7 @@ export default function PricingComparison({ brand }: { brand?: PricingBrand }) {
 
           <div
             data-animation="reveal"
-            tabIndex={0} role="region" aria-label="Plan comparison table (scrollable)" className="w-full overflow-x-auto overscroll-x-contain rounded-2xl bg-white shadow-pass [scrollbar-width:none] lg:overflow-visible [&::-webkit-scrollbar]:hidden"
+            tabIndex={0} role="region" aria-label="Plan comparison table (scrollable)" className="relative w-full overflow-x-auto overscroll-x-contain rounded-2xl bg-white shadow-pass [scrollbar-width:none] lg:overflow-visible [&::-webkit-scrollbar]:hidden"
           >
             <div
               role="table"

@@ -4,8 +4,8 @@ import PostBooking from "../components/PostBooking";
 
 /* /call-not-booked — imported from https://dev.bystadium.com/call-not-booked
    (measured 2026-12-25). BookACallForm sends visitors here when their details
-   were saved but no time was picked: the calendar was closed, or could not
-   open. Layout: components/PostBooking.tsx. */
+   were saved and they closed the calendar without picking a time (calendar
+   failures show a dialog on the form instead). Layout: components/PostBooking.tsx. */
 
 export const metadata: Metadata = {
   title: "Call Not Booked | Stadium",

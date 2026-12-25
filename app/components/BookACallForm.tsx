@@ -23,7 +23,8 @@ import {
   X,
 } from "lucide-react";
 import { DemoTopics, LucideCheckbox, Segmented } from "./book-a-call/ExpandedFields";
-import { loadChiliPiper, openScheduler } from "./book-a-call/scheduler";
+import CalendarNotice from "./book-a-call/CalendarNotice";
+import { loadChiliPiper, openScheduler, type CalendarIssue } from "./book-a-call/scheduler";
 import ErrorToast from "./common/ErrorToast";
 
 /* ==========================================================================
@@ -328,7 +329,8 @@ export const gtagEvent = (eventName: string, params: Record<string, unknown> = {
 const openCalendar = (
   lead: Record<string, unknown>,
   onBooked: () => void,
-  onNotBooked: () => void
+  onNotBooked: () => void,
+  onFailed: (issue: CalendarIssue) => void
 ) => {
   if (ENV_CONFIG.IS_SIMULATED) {
     console.log("⚡️ [MOCK MODE] ChiliPiper trigger bypassed. Lead payload:", lead);
@@ -346,6 +348,7 @@ const openCalendar = (
     lead,
     onBooked,
     onNotBooked,
+    onFailed,
   });
 };
 
@@ -543,6 +546,8 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   /* A11Y-09: live status for submit progress (WCAG 4.1.3); failure = toast */
   const [submitStatus, setSubmitStatus] = useState("");
   const [submitFailed, setSubmitFailed] = useState(false);
+  /* Lead saved, but no meeting could be offered: say why, stay on the page */
+  const [calendarIssue, setCalendarIssue] = useState<CalendarIssue | null>(null);
   /* Stays set once the lead is saved, so it can't be sent twice */
   const submittingRef = useRef(false);
 
@@ -743,6 +748,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     submittingRef.current = true;
     setIsLoading(true);
     setSubmitFailed(false);
+    setCalendarIssue(null);
     setSubmitStatus("Submitting your details…");
 
     const errors = validateForm();
@@ -886,8 +892,13 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       setSubmitStatus("Details submitted. Loading scheduling options…");
       openCalendar(analyticsPayload, onScheduleSuccess, () => {
         window.location.href = ENV_CONFIG.CALL_NOT_BOOKED_PAGE_URL;
+      }, (issue) => {
+        submittingRef.current = false;
+        setIsLoading(false);
+        setSubmitStatus("");
+        setCalendarIssue(issue);
       });
-      // The button stays busy: the visitor leaves this page from the calendar
+      // The button stays busy while the calendar is up
     } catch (err) {
       console.error("Submission failed:", err);
       submittingRef.current = false;
@@ -968,6 +979,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
         <p role="status" aria-live="polite" className="sr-only">
           {submitStatus}
         </p>
+        {calendarIssue && <CalendarNotice issue={calendarIssue} onClose={() => setCalendarIssue(null)} />}
         {submitFailed && (
           <ErrorToast message={SUBMIT_ERROR} onClose={() => setSubmitFailed(false)} />
         )}

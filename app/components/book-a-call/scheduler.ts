@@ -1,5 +1,6 @@
 /* ChiliPiper scheduling calendar. Only call openScheduler AFTER the lead has
-   been saved: every way out of here ends in onBooked or onNotBooked. */
+   been saved: every way out of here ends in onBooked (meeting picked),
+   onNotBooked (visitor closed it) or onFailed (it couldn't be offered). */
 
 const SCRIPT_URL = "https://snackmagic.chilipiper.com/concierge-js/cjs/concierge.js";
 const CHILIPIPER_ORIGIN = /^https:\/\/([a-z0-9-]+\.)*chilipiper\.com$/;
@@ -13,6 +14,46 @@ const OPEN_TIMEOUT_MS = 15000;
 /* Started but never reached time slots (or a "not eligible" screen). Its close
    button lives inside its own frame, so a stuck one has no way out. */
 const ROUTE_TIMEOUT_MS = 45000;
+
+export type CalendarIssue = "already-booked" | "unavailable";
+
+/* The router refuses a second meeting for the same guest ("Guest already has a
+   meeting booked on this router…"). The wording arrives in different shapes. */
+const ALREADY_BOOKED = /already\s+(has\s+a\s+meeting\s+)?(booked|scheduled)|duplicated booking/i;
+const isAlreadyBooked = (detail: unknown) => {
+  try {
+    return ALREADY_BOOKED.test(JSON.stringify(detail) ?? "");
+  } catch {
+    return false;
+  }
+};
+
+/* One listener for the page, pointed at the latest calendar, so an earlier
+   attempt can't swallow the next one's messages. */
+let current: ((event: MessageEvent) => void) | null = null;
+let listening = false;
+function listen(handler: (event: MessageEvent) => void) {
+  current = handler;
+  if (listening) return;
+  listening = true;
+  window.addEventListener("message", (event) => current?.(event), true);
+}
+
+/* Takes ChiliPiper's overlay down the way its own close button does. */
+function closeCalendar() {
+  document.querySelectorAll<HTMLIFrameElement>("iframe.chilipiper-frame").forEach((frame) => {
+    const layout = frame.parentElement;
+    if (!layout || frame.style.height === "0px") return; // not on screen
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: { action: "close" },
+        origin: "https://snackmagic.chilipiper.com",
+        source: frame.contentWindow,
+      })
+    );
+    if (layout.isConnected && layout !== document.body) layout.style.display = "none";
+  });
+}
 
 type ChiliPiperWindow = Window & {
   ChiliPiper?: { submit?: (domain: string, router: string, options: unknown) => void };
@@ -53,6 +94,7 @@ export async function openScheduler({
   debug,
   onBooked,
   onNotBooked,
+  onFailed,
 }: {
   domain: string;
   router: string;
@@ -60,10 +102,11 @@ export async function openScheduler({
   debug: boolean;
   onBooked: () => void;
   onNotBooked: () => void;
+  onFailed: (issue: CalendarIssue) => void;
 }) {
   if (!(await loadChiliPiper())) {
     console.error("ChiliPiper did not load; the lead is saved but no calendar can open.");
-    onNotBooked();
+    onFailed("unavailable");
     return;
   }
 
@@ -71,12 +114,23 @@ export async function openScheduler({
   let left = false;
   let routed = false;
 
-  const notBooked = () => {
+  /* Ends the attempt without a booking. True the first time only. */
+  const leave = () => {
     clearTimeout(watchdog);
     clearTimeout(routeTimer);
-    if (booked || left) return;
+    if (booked || left) return false;
     left = true;
-    onNotBooked();
+    return true;
+  };
+
+  const notBooked = () => {
+    if (leave()) onNotBooked();
+  };
+
+  const fail = (issue: CalendarIssue) => {
+    if (!leave()) return;
+    onFailed(issue); // first, so closing the overlay can't count as "not booked"
+    closeCalendar();
   };
 
   const confirmBooked = () => {
@@ -87,35 +141,32 @@ export async function openScheduler({
     onBooked();
   };
 
-  const watchdog = setTimeout(() => notBooked(), OPEN_TIMEOUT_MS);
+  const watchdog = setTimeout(() => fail("unavailable"), OPEN_TIMEOUT_MS);
   const routeTimer = setTimeout(() => {
-    if (!routed) notBooked();
+    if (!routed) fail("unavailable");
   }, ROUTE_TIMEOUT_MS);
 
   /* The router does not call onClose: on close (and possibly after booking) it
      posts a REDIRECT that ChiliPiper's script follows to another site. A
      capture listener runs first, so the visitor stays on this one. */
-  window.addEventListener(
-    "message",
-    (event: MessageEvent) => {
-      if (!CHILIPIPER_ORIGIN.test(event.origin)) return;
-      clearTimeout(watchdog);
-      const data = event.data as { action?: unknown; url?: unknown } | null;
-      if (data?.action === "prospect-routed" || data?.action === "prospect-disqualified") {
-        routed = true;
-      }
-      if (data?.action !== "REDIRECT") return;
-      const url = String(data.url);
-      if (booked || BOOKED_PATH.test(url)) {
-        event.stopImmediatePropagation();
-        confirmBooked();
-      } else if (NOT_BOOKED_PATH.test(url)) {
-        event.stopImmediatePropagation();
-        notBooked();
-      }
-    },
-    true
-  );
+  listen((event) => {
+    if (!CHILIPIPER_ORIGIN.test(event.origin)) return;
+    clearTimeout(watchdog);
+    const data = event.data as { action?: unknown; url?: unknown } | null;
+    if (data?.action === "error" && isAlreadyBooked(data)) fail("already-booked");
+    if (data?.action === "prospect-routed" || data?.action === "prospect-disqualified") {
+      routed = true;
+    }
+    if (data?.action !== "REDIRECT") return;
+    const url = String(data.url);
+    if (booked || BOOKED_PATH.test(url)) {
+      event.stopImmediatePropagation();
+      confirmBooked();
+    } else if (NOT_BOOKED_PATH.test(url)) {
+      event.stopImmediatePropagation();
+      notBooked(); // does nothing after a failure: the visitor stays here
+    }
+  });
 
   try {
     chiliPiper()!.submit!(domain, router, {
@@ -128,12 +179,14 @@ export async function openScheduler({
       onClose: notBooked,
       onError: (err: unknown) => {
         console.error("ChiliPiper error:", err);
-        // With time slots on screen the visitor can carry on; before that, leave
-        if (!routed) notBooked();
+        const detail = err as { message?: unknown; error?: unknown } | null;
+        if (isAlreadyBooked([detail?.message, detail?.error, String(err)])) fail("already-booked");
+        // With time slots on screen the visitor can carry on; before that, give up
+        else if (!routed) fail("unavailable");
       },
     });
   } catch (err) {
     console.error("ChiliPiper could not open:", err);
-    notBooked();
+    fail("unavailable");
   }
 }

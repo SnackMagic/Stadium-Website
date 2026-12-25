@@ -2674,4 +2674,5 @@ Ten places that link the three new pages to existing ones. No new tokens.
 - Lead API: `NEXT_PUBLIC_SM_API_HOST`, default `https://api.snackmagic.com` in every environment.
   The browser posts to `/api/book-a-call` (our server), which forwards it: the API refuses `vercel.app` origins.
   Phone needs 7+ digits ("Enter your full phone number"), keeps up to 15 outside US/Canada, and drops a pasted country code.
+  Calendar failures after a saved lead stay on the form with a dialog (`book-a-call/CalendarNotice.tsx`): "You’re already booked!" when ChiliPiper refuses a second meeting, else "We’ve got your details". Only closing the calendar goes to `/call-not-booked`.
 - The calendar opens only after `/api/book-a-call` accepts the lead (`components/book-a-call/scheduler.ts`).
