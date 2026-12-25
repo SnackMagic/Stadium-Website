@@ -2673,4 +2673,5 @@ Ten places that link the three new pages to existing ones. No new tokens.
   topics in place. Still required; a submit with nothing picked opens it.
 - Lead API: `NEXT_PUBLIC_SM_API_HOST`, default `https://api.snackmagic.com` in every environment.
   The browser posts to `/api/book-a-call` (our server), which forwards it: the API refuses `vercel.app` origins.
+  Phone needs 7+ digits ("Enter your full phone number"), keeps up to 15 outside US/Canada, and drops a pasted country code.
 - The calendar opens only after `/api/book-a-call` accepts the lead (`components/book-a-call/scheduler.ts`).

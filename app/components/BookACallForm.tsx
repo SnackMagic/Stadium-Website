@@ -260,19 +260,27 @@ export const isAutomationEmail = (email: string) =>
   AUTOMATION_EMAILS.includes(email);
 
 export const getFirstAndLastName = (fullName: string) => {
-  const parts = fullName.trim().split(" ");
+  const parts = fullName.trim().split(/\s+/);
   const firstName = parts[0] || ".";
   const lastName = parts.length > 1 ? parts.slice(1).join(" ") : ".";
   return { firstName, lastName };
 };
 
-export const normalizePhone = (value: string, isInternational = false) => {
+export const normalizePhone = (value: string, dialCode = "+1") => {
   if (!value) return value;
-  const onlyNums = value.replace(/\D/g, "");
-  const maxPhoneLength = isInternational ? 20 : 10;
-  if (onlyNums.length <= 3) return onlyNums;
-  if (onlyNums.length <= 7) return `${onlyNums.slice(0, 3)}  ${onlyNums.slice(3)}`;
-  return `${onlyNums.slice(0, 3)}  ${onlyNums.slice(3, 6)}  ${onlyNums.slice(6, maxPhoneLength)}`;
+  const code = dialCode.slice(1);
+  let digits = value.replace(/\D/g, "");
+  /* The country code is shown separately: drop it from a pasted or autofilled
+     number. US/Canada numbers never start with 1, so 11 digits mean it's there. */
+  if (value.trim().startsWith("+") && digits.startsWith(code) && digits.length > code.length) {
+    digits = digits.slice(code.length);
+  } else if (code === "1" && digits.length === 11 && digits.startsWith("1")) {
+    digits = digits.slice(1);
+  }
+  digits = digits.slice(0, code === "1" ? 10 : 15); // German, Brazilian… numbers exceed 10
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 7) return `${digits.slice(0, 3)}  ${digits.slice(3)}`;
+  return `${digits.slice(0, 3)}  ${digits.slice(3, 6)}  ${digits.slice(6)}`;
 };
 
 /* URL parameters end up in the CRM lead, so keep only short plain labels (pass and brand names). */
@@ -607,22 +615,25 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   const handleEmailAndPhoneBlur = () => {
     if (!formValues.email.value || !EMAIL_REGEX.test(formValues.email.value)) return;
 
-    const payload: Array<{ name: string; value: unknown }> = [];
-    const { firstName, lastName } = getFirstAndLastName(formValues.fullName.value);
-    payload.push({ name: "firstName", value: firstName });
-    payload.push({ name: "lastName", value: lastName });
-
-    for (const [key, field] of Object.entries(formValues)) {
-      if (!field.value || key === "fullName") continue;
-      if (Array.isArray(field.value)) {
-        payload.push({ name: key, value: field.value.join(", ") });
-      } else {
-        payload.push({ name: key, value: field.value });
-      }
-    }
-    if (selectedCountry?.name) {
-      payload.push({ name: "country", value: selectedCountry.name });
-    }
+    // HubSpot's own field names: anything else is silently dropped
+    const { firstName, lastName } = formValues.fullName.value.trim()
+      ? getFirstAndLastName(formValues.fullName.value)
+      : { firstName: "", lastName: "" };
+    const values: Record<string, string> = {
+      first_name: firstName,
+      last_name: lastName,
+      email: formValues.email.value,
+      role: formValues.role.value,
+      country: selectedCountry.name,
+      additionalinfo: formValues.additionalinfo.value,
+      company_size: formValues.companySize.value,
+      phone: formValues.phone.value ? `${selectedCountry.dialCode} ${formValues.phone.value}` : "",
+      offerings: formValues.offerings.value.join(", "),
+      stadium_usage: formValues.stadiumUsage.value,
+    };
+    const payload = Object.entries(values)
+      .filter(([, value]) => value)
+      .map(([key, value]) => ({ name: BOOK_A_CALL_HUBSPOT_FORM_MAPPING[key], value }));
 
     submitToHubSpotAPI(
       ENV_CONFIG.HUBSPOT_BOOK_A_CALL_PARTIAL_FORM_GUID,
@@ -705,7 +716,9 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       errors.email = "Enter a valid email, like name@company.com";
     }
 
-    if (!formValues.phone.value.trim()) errors.phone = "Enter your phone number";
+    const phoneDigits = formValues.phone.value.replace(/\D/g, "").length;
+    if (!phoneDigits) errors.phone = "Enter your phone number";
+    else if (phoneDigits < 7) errors.phone = "Enter your full phone number";
     if (!formValues.role.value.trim()) errors.role = "Select your team";
     if (!formValues.companySize.value.trim()) errors.companySize = "Select your company size";
     if (!formValues.stadiumUsage.value.trim()) {
@@ -782,22 +795,23 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       const formattedOfferingsMap = getFormattedOfferingsMap();
       const combinedOfferingsString = [
         ...formValues.offerings.value,
-        formValues.offerings.otherValue,
+        formValues.offerings.otherValue.trim(),
       ]
         .filter(Boolean)
         .join(", ");
 
       const parsedPayload = {
-        firstName,
-        lastName,
+        // The API wants snake_case: camelCase names are rejected as blank (422)
+        first_name: firstName,
+        last_name: lastName,
         email: formValues.email.value,
-        company: formValues.companyName.value,
+        company: formValues.companyName.value.trim(),
         origin: "book_a_call",
         program_id: Number(ENV_CONFIG.SM_PROGRAM_ID),
         preferences: {
-          role: formValues.role.value,
+          role: formValues.role.value.trim(),
           company_size: formValues.companySize.value,
-          stadium_usage: formValues.stadiumUsage.value,
+          stadium_usage: formValues.stadiumUsage.value.trim(),
           offerings: combinedOfferingsString,
           country: selectedCountry.name,
           phone: `${selectedCountry.dialCode} ${formValues.phone.value}`,
@@ -820,7 +834,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
         first_name: firstName,
         last_name: lastName,
         email: formValues.email.value,
-        company: formValues.companyName.value,
+        company: formValues.companyName.value.trim(),
         ...parsedPayload.preferences,
         ...formattedOfferingsMap,
       };
@@ -990,6 +1004,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
             </label>
             <input
               id={ids.fullName}
+              maxLength={100}
               type="text"
               autoComplete="name"
               placeholder="Jennifer Olsen"
@@ -1012,6 +1027,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
             </label>
             <input
               id={ids.email}
+              maxLength={254}
               type="email"
               autoComplete="email"
               placeholder="you@company.com"
@@ -1121,6 +1137,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                             key={c.iso}
                             onClick={() => {
                               setSelectedCountry(c);
+                              handleFieldChange("phone", normalizePhone(formValues.phone.value, c.dialCode));
                               setIsCountryDropdownOpen(false);
                             }}
                             className={`${OPTION} ${isSelected ? OPTION_ACTIVE : ""}`}
@@ -1163,7 +1180,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                   placeholder="XXX XXX XXXX"
                   value={formValues.phone.value}
                   onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    handleFieldChange("phone", normalizePhone(e.target.value))
+                    handleFieldChange("phone", normalizePhone(e.target.value, selectedCountry.dialCode))
                   }
                   onBlur={handleEmailAndPhoneBlur}
                   aria-required
@@ -1183,6 +1200,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
             </label>
             <input
               id={ids.companyName}
+              maxLength={200}
               type="text"
               autoComplete="organization"
               placeholder="Company name"
@@ -1252,6 +1270,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                         autoFocus
                         placeholder="Please specify"
                         aria-label="Other team"
+                        maxLength={100}
                         value={formValues.role.other ? formValues.role.value : ""}
                         onChange={(e) =>
                           handleFieldChange("role", e.target.value, { other: true })
@@ -1317,6 +1336,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                 autoFocus
                 placeholder="Please specify"
                 aria-label="Other usage"
+                maxLength={200}
                 value={formValues.stadiumUsage.value}
                 onChange={(e) => handleFieldChange("stadiumUsage", e.target.value, { other: true })}
                 className={`${FIELD} ${controlH} ${fieldState(!!formErrors.stadiumUsage)}`}
@@ -1371,6 +1391,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
           </label>
           <textarea
             id={ids.additionalinfo}
+            maxLength={5000}
             rows={2}
             placeholder="What would your ideal solution look like? Anything else we should know?"
             value={formValues.additionalinfo.value}

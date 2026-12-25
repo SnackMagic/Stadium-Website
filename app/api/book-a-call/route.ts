@@ -9,8 +9,12 @@
    at build time: redeploy after a change). */
 const API_HOST = (process.env.NEXT_PUBLIC_SM_API_HOST || "https://api.snackmagic.com").replace(/\/+$/, "");
 
-const MAX_BODY = 20_000;
+const MAX_BODY = 30_000; // above what the form fields can hold
 const TIMEOUT_MS = 18_000; // under the form's own 20s, so it gets an answer
+
+/* Failures to connect: the lead never left, so sending it again can't duplicate it. */
+const NEVER_SENT = ["ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED", "ENETUNREACH", "EHOSTUNREACH", "ETIMEDOUT", "UND_ERR_CONNECT_TIMEOUT"];
+const errorCode = (err: unknown) => (err as { cause?: { code?: string } })?.cause?.code ?? "";
 
 export async function POST(request: Request) {
   // JSON only: another site's plain HTML form can't post here
@@ -27,18 +31,27 @@ export async function POST(request: Request) {
     if (value) headers[name] = value;
   }
 
-  try {
-    const res = await fetch(`${API_HOST}/api/v1/ams/users/query`, {
+  const signal = AbortSignal.timeout(TIMEOUT_MS); // shared by both attempts
+  const send = () =>
+    fetch(`${API_HOST}/api/v1/ams/users/query`, {
       method: "POST",
       headers,
       body,
       redirect: "manual", // a followed redirect could pass for a saved lead
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal,
     });
-    if (!res.ok) console.error("Book a call API answered", res.status);
+
+  try {
+    const res = await send().catch((err) => {
+      if (!NEVER_SENT.includes(errorCode(err))) throw err;
+      console.warn("Book a call API not reached, trying once more:", errorCode(err));
+      return send();
+    });
+    // The API names the field it rejected (no submitted values): keep it in the logs
+    if (!res.ok) console.error("Book a call API answered", res.status, (await res.text()).slice(0, 300));
     return new Response(null, { status: res.ok ? 200 : 502 });
   } catch (err) {
-    console.error("Book a call API unreachable:", err);
+    console.error("Book a call API unreachable:", errorCode(err), err);
     return new Response(null, { status: 502 });
   }
 }

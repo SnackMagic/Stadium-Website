@@ -136,6 +136,7 @@ export const DemoTopics: FC<{
             autoFocus
             placeholder="Please specify"
             aria-label="Other offering"
+            maxLength={200}
             value={otherValue}
             onChange={(e) => onChange(selected, e.target.value)}
             className={otherInputClassName}
