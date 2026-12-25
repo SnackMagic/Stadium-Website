@@ -143,6 +143,8 @@
 
   /* ===== Colors (Figma variables) ===== */
   --color-brand-hero: #181818; /* color/brand/hero */
+  --color-brand-indigo: #4c0e7a; /* brand "Indigo" dark background (/holiday-gifting guide panel) */
+  --color-brand-lilac: #8d12e7; /* brand "Lilac" primary (/holiday-gifting eyebrows, icons) */
   --color-hero-body: #cccccc; /* hero supporting copy (Figma 5552:9939) */
   --color-ink: #181818; /* color/text/ink, ink/primary */
   --color-cta-fill: #181818; /* color/brand/cta-fill */

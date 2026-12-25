@@ -22,6 +22,8 @@ export type ImageShowcaseProps = {
   footnote?: ReactNode;
   /* dark pill between the intro and the image (e.g. /integrations/security "Explore SSO") */
   cta?: { label: string; href: string };
+  /* put the pill under the image instead (/holiday-gifting experiences) */
+  ctaBelow?: boolean;
   /* rounded corners + drop shadow around the image (dashboards) */
   framed?: boolean;
   /* no section gutters — the parent (e.g. WhiteBox) supplies them */
@@ -39,6 +41,7 @@ export default function ImageShowcase({
   footnote,
   framed = true,
   cta,
+  ctaBelow = false,
   flush = false,
 }: ImageShowcaseProps) {
   return (
@@ -46,7 +49,7 @@ export default function ImageShowcase({
       <div className="mx-auto flex w-full max-w-content flex-col items-center gap-10">
         <div className="flex flex-col items-center gap-5">
           <SectionIntro caption={caption} title={title} description={description} />
-          {cta && (
+          {cta && !ctaBelow && (
             <div data-animation="reveal">
               <PillLink {...cta} />
             </div>
@@ -72,6 +75,12 @@ export default function ImageShowcase({
             />
             ))}
         </div>
+
+        {cta && ctaBelow && (
+          <div data-animation="reveal">
+            <PillLink {...cta} />
+          </div>
+        )}
 
         {footnote && (
           <p

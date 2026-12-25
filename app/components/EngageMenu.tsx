@@ -416,7 +416,7 @@ function GroupBlock({ group }: { group: Group }) {
 const LATEST = {
   title: "Holiday Gift Guide",
   desc: "Everything you need to build your holiday program.",
-  href: "https://www.bystadium.com/holiday-gifting?utm_campaign=Holiday-Gifting-2026&utm_content=387817643&utm_medium=social&utm_source=linkedin&hss_channel=lcp-3589246#download-holiday-gifting-guide-2026",
+  href: "/holiday-gifting#download-holiday-gifting-guide-2026",
   image: holidayGuide,
 };
 const POPULAR: { title: string; href: string; image: StaticImageData }[] = [

@@ -2713,3 +2713,18 @@ or the help centre where the widget is not allowed to load. Below `md:`, pages w
 ## Slide images — loading rule (2026-12-25)
 
 For anything swiped, tabbed, filtered or auto-rotated: what is on screen at the start loads with the page; everything behind it is fetched (low priority) once the page has finished loading, never on reveal. Save-Data visitors keep lazy loading. Use `useSlideImages` / `useWarmUrls` (`hooks/useSlideImages.ts`), or `<WarmImages />` inside a server-rendered marquee. Gate by media query where phone and desktop have separate markup, so hidden copies are never downloaded. Plain vertical grids and lists stay lazy.
+
+## /holiday-gifting (2026-12-25)
+
+Rebuild of the live holiday gifting page on the shared page system (no Figma
+frame). Copy is verbatim. Reuses TeamHero, TrustBand, VariableCardGrid,
+ImageShowcase, SectionIntro, PillLink and BookACallForm; page-specific sections
+are in `app/components/holiday-gifting/`. Assets in `public/holiday-gifting/`.
+
+- New tokens: `brand-indigo` #4c0e7a (gift guide panel), `brand-lilac` #8d12e7
+  (eyebrows, icons). Comparison highlight column: #f6eefd.
+- Gift guide form: one email field → HubSpot form
+  `0e573a63-b06b-4185-b70d-f42f89144184` (override
+  `NEXT_PUBLIC_HUBSPOT_HOLIDAY_GUIDE_FORM_GUID`); success shows the report link.
+  Anchor `#download-holiday-gifting-guide-2026` matches the live page.
+- Header: Ways to engage → "Holiday Gift Guide" card links to that anchor.
