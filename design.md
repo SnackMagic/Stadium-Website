@@ -2676,3 +2676,24 @@ Ten places that link the three new pages to existing ones. No new tokens.
   Phone needs 7+ digits ("Enter your full phone number"), keeps up to 15 outside US/Canada, and drops a pasted country code.
   Calendar failures after a saved lead stay on the form with a dialog (`book-a-call/CalendarNotice.tsx`): "You’re already booked!" when ChiliPiper refuses a second meeting, else "We’ve got your details". Only closing the calendar goes to `/call-not-booked`.
 - The calendar opens only after `/forms/book-a-call` accepts the lead (`components/book-a-call/scheduler.ts`).
+
+## /partnerships (2026-12-25)
+
+No Figma frame. Built from the shared page system with copy from the live page; no new tokens.
+
+- Hero: `TeamHero` `background="charcoal"`, aligned visual 36.25rem, no eyebrow or CTAs.
+  Visual `partnerships/HeroCollage`: the /perks collage (same `PhotoTile`, sizes and entrance),
+  one label per tile.
+- What We Offer: `NumberedCardGrid`. Types of partnerships: `VariableCardGrid` (text-only, 3 columns).
+  Testimonials: `VerticalTestimonials` (no rating).
+- Channel partners (`ChannelPartners`): category chips (pricing-cell, pill, `text-eyebrow-sm`),
+  logos on white 8rem cells in a `rounded-[2rem]` pricing-cell tray, 2 columns → 4 at `lg:`.
+  Logo heights: ThrivePass 1.25rem, Kern + Lead 2rem, Fringe 2.25rem, Cvent 3rem,
+  BreakoutIQ / Amex GBT 4.5rem, Meetings & Incentives / American AdvCo 5.5rem.
+- No closing CTA (the live page has none): testimonials and partners run straight into the footer.
+
+## Chat widget (2026-12-25)
+
+Intercom messenger (`app/lib/tracking/intercom.ts`), default launcher bottom-right; footer "Need Help?" opens it,
+or the help centre where the widget is not allowed to load. Below `md:`, pages with `[data-bottom-dock]`
+(/catalog) lift the launcher to `bottom: 6rem`.

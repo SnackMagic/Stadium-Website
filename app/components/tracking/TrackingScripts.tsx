@@ -13,7 +13,7 @@ import { TRACKING } from "../../lib/tracking/config";
                            Staging may point at its own Osano config via
                            NEXT_PUBLIC_OSANO_SRC.
 
-   GTM and Zendesk are injected on the client by TrackingLoader, and Clarity /
+   GTM and Intercom are injected on the client by TrackingLoader, and Clarity /
    HubSpot by ConsentManager, because those also check the runtime hostname.
    In development NO analytics tag loads and NO event is sent; staging uses
    only its own ids/hosts (see app/lib/tracking/config.ts). */

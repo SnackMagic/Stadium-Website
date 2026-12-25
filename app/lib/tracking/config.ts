@@ -47,8 +47,8 @@ export const TRACKING = {
   env,
   /** Build-time guard (analytics-capable deployments). Use isTrackingActive() for the full check. */
   enabled: env === "production" || env === "staging",
-  /** Opt-in for local testing of the consent banner and Zendesk widget ONLY.
-      Loads Osano + Zendesk in any mode; GTM, Clarity, HubSpot and all events
+  /** Opt-in for local testing of the consent banner and chat widget ONLY.
+      Loads Osano + Intercom in any mode; GTM, Clarity, HubSpot and all events
       stay off unless the deployment is staging/production on an allowed host. */
   widgetsPreview: process.env.NEXT_PUBLIC_WIDGETS_PREVIEW === "true",
   /** Dev aid: log every event to the console (as a dry run when inactive). */
@@ -73,8 +73,7 @@ export const TRACKING = {
   /* Empty = that tool stays off (never the production project on staging). */
   clarityId: process.env.NEXT_PUBLIC_CLARITY_ID ?? (isProd ? "g5rwwcq46l" : ""),
   hubspotPortalId: process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? (isProd ? "8084862" : ""),
-  zendeskKey:
-    process.env.NEXT_PUBLIC_ZENDESK_KEY ?? "6c3980f0-e15c-4628-a7e2-5b57deaeeaff",
+  intercomAppId: process.env.NEXT_PUBLIC_INTERCOM_APP_ID ?? "gss36ed2",
   helpCenterUrl:
     process.env.NEXT_PUBLIC_HELP_CENTER_URL ?? "https://help.bystadium.com",
 } as const;

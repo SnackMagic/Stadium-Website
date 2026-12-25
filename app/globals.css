@@ -1308,6 +1308,13 @@ body {
   display: none !important;
 }
 
+/* Intercom chat launcher: on phones, lift it clear of a full-width bottom dock (/catalog). */
+@media (width < 48rem) {
+  body:has([data-bottom-dock]) :is(.intercom-lightweight-app-launcher, div:has(> .intercom-launcher-frame)) {
+    bottom: 6rem !important;
+  }
+}
+
 /* Card motion for /perks, /trade-shows and /print (design.md "Card motion").
    .card-motion: fades in when revealed; on hover a soft shadow settles and its
    photo or mock-up (.card-media) eases slightly closer. Nothing moves in y. */

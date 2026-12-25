@@ -3,9 +3,10 @@
 import { useEffect } from "react";
 
 import { TRACKING, isTrackingActive } from "../../lib/tracking/config";
+import { loadIntercom } from "../../lib/tracking/intercom";
 
 /* Injects Google Tag Manager (staging / production, when a GTM id is configured) and
-   the Zendesk widget (staging / production on an allowed host, or anywhere with
+   the Intercom chat widget (staging / production on an allowed host, or anywhere with
    NEXT_PUBLIC_WIDGETS_PREVIEW=true).
 
    Runs on the client so it can check the real hostname (see isTrackingActive):
@@ -41,18 +42,13 @@ export default function TrackingLoader() {
       );
     }
 
-    // Zendesk help widget: load when the browser is idle so it never competes
+    // Intercom chat widget: load when the browser is idle so it never competes
     // with first paint or interaction.
-    const loadZendesk = () =>
-      injectScript(
-        "ze-snippet",
-        `https://static.zdassets.com/ekr/snippet.js?key=${encodeURIComponent(TRACKING.zendeskKey)}`,
-      );
     if (typeof window.requestIdleCallback === "function") {
-      const handle = window.requestIdleCallback(loadZendesk, { timeout: 5000 });
+      const handle = window.requestIdleCallback(loadIntercom, { timeout: 5000 });
       return () => window.cancelIdleCallback(handle);
     }
-    const timer = window.setTimeout(loadZendesk, 3000);
+    const timer = window.setTimeout(loadIntercom, 3000);
     return () => window.clearTimeout(timer);
   }, []);
 

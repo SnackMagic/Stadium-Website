@@ -16,7 +16,8 @@ declare global {
     clarity?: ((...args: unknown[]) => void) & { q?: unknown[] };
     _hsq?: unknown[];
     _hsp?: unknown[];
-    zE?: (...args: unknown[]) => void;
+    Intercom?: (...args: unknown[]) => void;
+    intercomSettings?: { app_id: string; api_base?: string };
   }
 }
 

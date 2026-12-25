@@ -64,7 +64,7 @@ function TestimonialCard({ item }: { item: TestimonialItem }) {
             )}
           </div>
         )}
-        <blockquote className="font-sans text-[1rem] leading-6 text-ink">
+        <blockquote className="whitespace-pre-line font-sans text-[1rem] leading-6 text-ink">
           &ldquo;{item.text}&rdquo;
         </blockquote>
 

@@ -38,7 +38,7 @@ const EASE = "ease-[cubic-bezier(0.16,1,0.3,1)]";
 function Dock({ children, raised = false }: { children: ReactNode; raised?: boolean }) {
   /* `raised` docks (the CTA pill) float above the tab pill, which stays pinned. */
   return (
-    <div className={`pointer-events-none sticky bottom-0 ${raised ? "z-20" : "z-30"} h-0`}>
+    <div data-bottom-dock className={`pointer-events-none sticky bottom-0 ${raised ? "z-20" : "z-30"} h-0`}>
       <div
         className={`absolute inset-x-0 flex justify-center px-3 md:px-4 ${
           raised

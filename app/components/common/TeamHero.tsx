@@ -34,10 +34,12 @@ const BACKGROUNDS = { navy: heroBg, green: heroBgGreen, canvas: heroBgCanvas, ch
 type Cta = { label: string; href: string };
 
 export type TeamHeroProps = {
-  eyebrow: string;
+  /* omit for a hero with no eyebrow (e.g. /partnerships) */
+  eyebrow?: string;
   title: string;
   description: string;
-  primaryCta: Cta;
+  /* omit both CTAs for a button-less hero (e.g. /partnerships) */
+  primaryCta?: Cta;
   secondaryCta?: Cta;
   footnote?: string;
   background?: keyof typeof BACKGROUNDS;
@@ -99,12 +101,14 @@ export default function TeamHero({
         >
           <div className={`flex flex-col gap-6 lg:gap-8 ${centered ? "items-center" : ""}`}>
             <div className={`flex flex-col gap-2 ${centered ? "items-center" : ""}`}>
-              <p
-                data-animation="reveal"
-                className="font-sans text-eyebrow-md uppercase leading-6 text-white md:text-eyebrow-lg md:leading-6"
-              >
-                {eyebrow}
-              </p>
+              {eyebrow && (
+                <p
+                  data-animation="reveal"
+                  className="font-sans text-eyebrow-md uppercase leading-6 text-white md:text-eyebrow-lg md:leading-6"
+                >
+                  {eyebrow}
+                </p>
+              )}
               <h1
                 id="team-hero-title"
                 data-animation="reveal"
@@ -128,26 +132,30 @@ export default function TeamHero({
             </div>
           </div>
 
-          <div data-animation="reveal" className={`flex flex-wrap gap-3.5 ${centered ? "justify-center" : ""}`}>
-            <a
-              href={primaryCta.href}
-              className="inline-flex h-button-h items-center justify-center rounded-button bg-white px-button-x font-sans text-button-primary uppercase text-brand-hero shadow-button inset-shadow-button transition-all duration-200 hover:bg-grey-100 active:scale-[0.98] focus-visible:outline-white"
-            >
-              <span className="[text-box-edge:cap_alphabetic] [text-box-trim:trim-both]">
-                {primaryCta.label}
-              </span>
-            </a>
-            {secondaryCta && (
-              <a
-                href={secondaryCta.href}
-                className="inline-flex h-button-h items-center justify-center rounded-full border border-white px-[1.375rem] font-sans text-button-primary uppercase text-white transition-colors duration-200 hover:bg-white/10 active:scale-[0.98] focus-visible:outline-white"
-              >
-                <span className="[text-box-edge:cap_alphabetic] [text-box-trim:trim-both]">
-                  {secondaryCta.label}
-                </span>
-              </a>
-            )}
-          </div>
+          {(primaryCta || secondaryCta) && (
+            <div data-animation="reveal" className={`flex flex-wrap gap-3.5 ${centered ? "justify-center" : ""}`}>
+              {primaryCta && (
+                <a
+                  href={primaryCta.href}
+                  className="inline-flex h-button-h items-center justify-center rounded-button bg-white px-button-x font-sans text-button-primary uppercase text-brand-hero shadow-button inset-shadow-button transition-all duration-200 hover:bg-grey-100 active:scale-[0.98] focus-visible:outline-white"
+                >
+                  <span className="[text-box-edge:cap_alphabetic] [text-box-trim:trim-both]">
+                    {primaryCta.label}
+                  </span>
+                </a>
+              )}
+              {secondaryCta && (
+                <a
+                  href={secondaryCta.href}
+                  className="inline-flex h-button-h items-center justify-center rounded-full border border-white px-[1.375rem] font-sans text-button-primary uppercase text-white transition-colors duration-200 hover:bg-white/10 active:scale-[0.98] focus-visible:outline-white"
+                >
+                  <span className="[text-box-edge:cap_alphabetic] [text-box-trim:trim-both]">
+                    {secondaryCta.label}
+                  </span>
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
         {visual && (

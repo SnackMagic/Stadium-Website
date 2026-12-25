@@ -8,6 +8,7 @@ import {
   isTrackingActive,
   type OsanoCategory,
 } from "../../lib/tracking/config";
+import { chatAvailable, loadIntercom } from "../../lib/tracking/intercom";
 import { pushToDataLayer } from "../../lib/tracking/dataLayer";
 
 /* Bridges Osano (the CMP) to everything that needs to know about consent.
@@ -19,7 +20,7 @@ import { pushToDataLayer } from "../../lib/tracking/dataLayer";
       in the page at all until their category is accepted. If Osano never
       loads (blocked, offline) they simply never load: the safe failure mode.
    3. Footer links — "Cookie Preferences" opens Osano's preference centre and
-      "Need Help?" opens the Zendesk widget (see app/components/PageClose.tsx,
+      "Need Help?" opens the Intercom chat (see app/components/PageClose.tsx,
       which links to #cookie-preferences / #need-help).
 
    Renders nothing. Mounted once from the root layout. */
@@ -132,19 +133,9 @@ export function openCookiePreferences() {
 }
 
 export function openHelp() {
-  const zE = window.zE;
-  if (typeof zE === "function") {
-    // Messenger and classic Web Widget use different commands; try both.
-    try {
-      zE("messenger", "open");
-    } catch {
-      /* not a Messenger snippet */
-    }
-    try {
-      zE("webWidget", "open");
-    } catch {
-      /* not a classic Web Widget snippet */
-    }
+  if (chatAvailable()) {
+    loadIntercom(); // no-op once loaded; a click before the idle load is queued
+    window.Intercom?.("show");
     return;
   }
   window.open(TRACKING.helpCenterUrl, "_blank", "noopener,noreferrer");

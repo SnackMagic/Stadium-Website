@@ -26,7 +26,7 @@ const LINK_COLUMNS: {
       heading: "Resources",
       links: [
         { label: "Learning Center", href: "https://stadiumhq.notion.site/Stadium-Learning-Resource-Center-2b75247529b5837ebc4181e139d5b6b5" },
-        { label: "Partnerships", href: "https://www.bystadium.com/partnerships", newTab: true },
+        { label: "Partnerships", href: "/partnerships" },
         { label: "RFP / RFI", href: "https://by-stadium.typeform.com/to/iSahZGN8" },
         { label: "Help Center", href: "https://help.bystadium.com/hc/en-us" },
         { label: "Videos", href: "https://www.youtube.com/@bystadium/playlists" },
