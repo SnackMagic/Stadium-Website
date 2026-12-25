@@ -4,9 +4,10 @@ import { useRef, useState } from "react";
 
 /* Footer "Accessibility Support" — opens the accessiBe accessibility interface, exactly like the live
    bystadium.com footer: a button carrying accessiBe's custom-trigger attribute (`data-acsb-custom-trigger`)
-   and the stock accessiBe script (`<script id="accessibe" src=".../app.js" async defer>`), with NO inline
-   init — accessiBe configures itself from the account that owns the domain (colours, language, statement
-   link, hidden floating icon), so changes made in the accessiBe dashboard apply here too.
+   and the stock accessiBe script (`<script id="accessibe" src=".../app.js" async defer>`). accessiBe
+   configures itself from the account that owns the domain (colours, language, statement link), so changes
+   made in the accessiBe dashboard apply here too. Because the script is added after page load it does not
+   start by itself, so we call `acsbJS.init` once (with the floating icon hidden).
 
    The script is not in the initial page load: it is fetched the first time someone asks for it, so it never
    costs visitors who don't use it (see PERFORMANCE_AUDIT.md). Once it has initialised, the click is replayed so
@@ -18,7 +19,9 @@ import { useRef, useState } from "react";
 
 const ACSB_SRC = "https://acsbapp.com/apps/app/dist/js/app.js";
 
-type AcsbWindow = Window & { acsbJS?: { initialized?: boolean } };
+type AcsbWindow = Window & {
+  acsbJS?: { initialized?: boolean; init: (options: { hideTrigger: boolean }) => void };
+};
 
 let acsbReady: Promise<void> | null = null;
 
@@ -32,10 +35,16 @@ function loadAcsb(): Promise<void> {
     // wait (max ~6s) for accessiBe to initialise and draw its widget
     const poll = () => {
       let tries = 0;
+      let started = false;
       const timer = window.setInterval(() => {
         tries += 1;
-        const ready =
-          (window as AcsbWindow).acsbJS?.initialized && document.querySelector(".acsb-trigger, .acsb-widget");
+        const acsb = (window as AcsbWindow).acsbJS;
+        // give it 500ms to start on its own before starting it ourselves
+        if (tries >= 5 && !started && acsb && !acsb.initialized) {
+          started = true;
+          acsb.init({ hideTrigger: true });
+        }
+        const ready = acsb?.initialized && document.querySelector(".acsb-trigger, .acsb-widget");
         if (ready) {
           window.clearInterval(timer);
           resolve();
