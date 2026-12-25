@@ -2727,4 +2727,4 @@ are in `app/components/holiday-gifting/`. Assets in `public/holiday-gifting/`.
   `0e573a63-b06b-4185-b70d-f42f89144184` (override
   `NEXT_PUBLIC_HUBSPOT_HOLIDAY_GUIDE_FORM_GUID`); success shows the report link.
   Anchor `#download-holiday-gifting-guide-2026` matches the live page.
-- Header: Ways to engage → "Holiday Gift Guide" card links to that anchor.
+- Header: Ways to engage → "Holiday Gift Guide" card links to `/holiday-gifting`.

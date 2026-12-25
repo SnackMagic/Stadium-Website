@@ -416,7 +416,7 @@ function GroupBlock({ group }: { group: Group }) {
 const LATEST = {
   title: "Holiday Gift Guide",
   desc: "Everything you need to build your holiday program.",
-  href: "/holiday-gifting#download-holiday-gifting-guide-2026",
+  href: "/holiday-gifting",
   image: holidayGuide,
 };
 const POPULAR: { title: string; href: string; image: StaticImageData }[] = [
