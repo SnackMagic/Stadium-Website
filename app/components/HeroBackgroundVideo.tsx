@@ -46,7 +46,7 @@ export default function HeroBackgroundVideo({
   /** hero scrolled far away: unmount the clips (frees decoders / GPU memory) */
   released?: boolean;
   reduce: boolean;
-  /** phones normally get the poster only; the 16:10 phone media block opts in */
+  /** phones normally get the poster only; the 16:9 phone media block opts in */
   allowOnPhone?: boolean;
   /** `driven` = a real clip is playing, so its end (not a timer) advances the slide */
   onReady: (index: number, driven: boolean) => void;
@@ -63,6 +63,8 @@ export default function HeroBackgroundVideo({
   const [started, setStarted] = useState<number | null>(null);
   const refs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const [tracked, setTracked] = useState(index);
+  /* decided before the first <video> mounts, so only one format is ever downloaded */
+  const [av1, setAv1] = useState(false);
 
   /* Decide once, after load: phones (< md), Save-Data and reduced motion get
      the poster only. Re-checked live if the viewport crosses the breakpoint. */
@@ -89,6 +91,7 @@ export default function HeroBackgroundVideo({
         setMode("poster");
         return;
       }
+      setAv1(document.createElement("video").canPlayType('video/mp4; codecs="av01.0.05M.08"') === "probably");
       setMode("video");
       /* the FIRST clip starts as soon as this effect runs (hydration) — the 20-40 KB poster is already
          painted, and the clip is only ~1 MB, so it plays almost immediately */
@@ -146,7 +149,9 @@ export default function HeroBackgroundVideo({
   }, [index, flushHd]);
 
   useEffect(() => {
-    if (started === null || reduce || released) return;
+    /* phones keep the 720p clips: they already fill a phone screen sharply, and the 1080p set is
+       over 20 MB of mobile data */
+    if (allowOnPhone || started === null || reduce || released) return;
     const conn = (navigator as NavigatorWithConnection & {
       connection?: { effectiveType?: string };
     }).connection;
@@ -174,7 +179,7 @@ export default function HeroBackgroundVideo({
       }
     })();
     return () => ctrl.abort();
-  }, [started, reduce, released, slides, flushHd]);
+  }, [allowOnPhone, started, reduce, released, slides, flushHd]);
 
   const videoOn = allowVideo && !reduce && !released;
   const posterOnly = mode === "poster" || (reduce && mode !== "off");
@@ -297,7 +302,7 @@ export default function HeroBackgroundVideo({
               <video
                 key={`${slides[i].video}-lo`}
                 ref={reg(`${i}:lo`)}
-                src={slides[i].video}
+                src={(av1 && slides[i].av1) || slides[i].video}
                 {...common}
                 onEnded={() => active && onEnd(i)}
                 onPlaying={() => {

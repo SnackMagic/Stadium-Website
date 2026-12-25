@@ -169,9 +169,10 @@ export default function Hero({ slides = HERO_SLIDES }: { slides?: HeroSlide[] } 
         <div className="absolute inset-0 bg-ink/60 lg:hidden" />
       </div>
 
-      {/* PHONE (< md): the clip sits right under the white nav at 16:10 (cover); the copy
+      {/* PHONE (< md): the clip sits right under the white nav at its own 16:9, so none of the
+          frame is cropped; the copy
           follows on white. md+ keeps the full-bleed background above. */}
-      <div aria-hidden className="relative aspect-[16/10] w-full overflow-hidden bg-black md:hidden">
+      <div aria-hidden className="relative aspect-video w-full overflow-hidden bg-black md:hidden">
         <HeroBackgroundVideo
           slides={slides}
           index={index}

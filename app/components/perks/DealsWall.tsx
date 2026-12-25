@@ -13,6 +13,7 @@ import PillLink from "@/app/components/common/PillLink";
 import { useHashTabs } from "@/hooks/useHashTabs";
 
 import { ALL_DEALS, CATEGORIES, type DealCategory } from "./deals";
+import { useSlideImages } from "@/hooks/useSlideImages";
 
 const TABS: DealCategory[] = [{ id: "all-deals", label: "All deals", deals: ALL_DEALS }, ...CATEGORIES];
 const MOBILE_COUNT = 8;
@@ -20,6 +21,7 @@ const MOBILE_COUNT = 8;
 export default function DealsWall() {
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  const { loading } = useSlideImages();
   const sectionRef = useRef<HTMLElement>(null);
 
   const show = (index: number) => {
@@ -70,7 +72,7 @@ export default function DealsWall() {
                     className="card-motion flex min-w-0 flex-col rounded-2xl bg-white p-1.5 max-md:data-extra:hidden md:rounded-3xl md:p-2"
                   >
                     <div className="card-media relative aspect-[284/176] overflow-hidden rounded-xl md:rounded-2xl">
-                      <Image src={deal.image} alt="" fill sizes="(min-width: 1024px) 19rem, (min-width: 768px) 30vw, 46vw" className="object-cover" />
+                      <Image src={deal.image} alt="" fill loading={loading(i === 0 && n < 6)} fetchPriority="low" sizes="(min-width: 1024px) 19rem, (min-width: 768px) 30vw, 46vw" className="object-cover" />
                     </div>
                     <div className="flex flex-col gap-2 px-2 pt-3 pb-3 md:px-4 md:pt-4">
                       <h3 className="font-display text-[1.0625rem] font-bold leading-[1.375rem] text-pricing-ink md:text-pass-title md:leading-[1.875rem]">{deal.brand}</h3>

@@ -7,6 +7,7 @@ import { spaceDots } from "@/app/lib/text";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
 import { useHashTabs } from "@/hooks/useHashTabs";
 import { CardActiveContext } from "@/app/components/common/cardActive";
+import { useSlideImages } from "@/hooks/useSlideImages";
 
 export type StepCardsCarouselCard = {
   /** optional: the Confetti cards on /events have no caption line in Figma */
@@ -106,8 +107,10 @@ function Chevron({ dir }: { dir: "left" | "right" }) {
 function CarouselCard({
   card,
   active,
+  loading,
 }: {
   card: StepCardsCarouselCard;
+  loading: "eager" | "lazy";
   /** Every card stays mounted so the neighbours can peek, so animated content
       needs telling which one is actually on screen — see cardActive.tsx. */
   active: boolean;
@@ -126,6 +129,8 @@ function CarouselCard({
               <img
                 src={card.image}
                 alt={card.imageAlt ?? card.title}
+                loading={loading}
+                fetchPriority="low"
                 className="h-full w-full object-cover"
               />
             ) : card.image ? (
@@ -134,6 +139,8 @@ function CarouselCard({
                 alt={card.imageAlt ?? card.title}
                 fill
                 quality={100}
+                loading={loading}
+                fetchPriority="low"
                 className="object-cover"
                 sizes="22rem"
               />
@@ -174,6 +181,7 @@ export default function StepCardsCarousel({
   const [cardIndex, setCardIndex] = useState(0);
   const [deckVisible, setDeckVisible] = useState(true);
   const [skipSlide, setSkipSlide] = useState(false);
+  const { loading, warm } = useSlideImages();
 
   const fadeOutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fadeInTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -422,7 +430,7 @@ export default function StepCardsCarousel({
                           : "transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       } ${absoluteDistance <= 1 ? "" : "pointer-events-none"}`}
                     >
-                      <CarouselCard card={card} active={distance === 0} />
+                      <CarouselCard card={card} active={distance === 0} loading={loading(stepIndex === 0 && index === 0)} />
                     </div>
                   );
                 })}
@@ -449,6 +457,20 @@ export default function StepCardsCarousel({
                   </>
                 )}
               </div>
+
+              {/* the other steps are not mounted: fetch their pictures (same props, same files) */}
+              {warm && (
+                <div hidden>
+                  {steps.flatMap((step) => step.cards ?? []).map((card, i) =>
+                    card.content || !card.image ? null : typeof card.image === "string" ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={i} src={card.image} alt="" fetchPriority="low" />
+                    ) : (
+                      <Image key={i} src={card.image} alt="" fill quality={100} sizes="22rem" loading="eager" fetchPriority="low" />
+                    ),
+                  )}
+                </div>
+              )}
 
               {/* Dots */}
               {deck.length > 1 && (

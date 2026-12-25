@@ -2,6 +2,7 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { useState } from "react";
+import { useSlideImages } from "@/hooks/useSlideImages";
 
 export type ResourcesItem = {
   caption: string;
@@ -32,6 +33,8 @@ export default function Resources({
   flush = false,
 }: ResourcesProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  /* the stacked pictures behind the desktop list; below lg they are a plain vertical list */
+  const { loading } = useSlideImages("(min-width: 1024px)");
 
   return (
     <section className="relative z-10 bg-white lg:bg-transparent">
@@ -186,6 +189,8 @@ export default function Resources({
                   fill
                   quality={90}
                   sizes="30.125rem"
+                  loading={loading(index === 0)}
+                  fetchPriority="low"
                   className={`object-cover transition-all duration-500 ease-out ${
                     activeIndex === index
                       ? "scale-100 opacity-100"

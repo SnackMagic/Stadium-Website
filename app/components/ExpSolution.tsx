@@ -60,6 +60,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import Image from "next/image";
+import { useSlideImages } from "@/hooks/useSlideImages";
 
 type FilterKey =
   | "all"
@@ -538,6 +539,7 @@ function Stat({
 export default function ExpSolution() {
   const [filter, setFilter] = useState<FilterKey>("all");
   const [canLeft, setCanLeft] = useState(false);
+  const { loading, warm } = useSlideImages();
   const [canRight, setCanRight] = useState(true);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const railRef = useRef<HTMLDivElement>(null);
@@ -670,7 +672,7 @@ export default function ExpSolution() {
             key={filter}
             className="snack-step-in flex list-none items-stretch gap-4 p-4"
           >
-            {shown.map((x) => (
+            {shown.map((x, i) => (
               <li
                 key={x.title}
                 data-card
@@ -686,6 +688,8 @@ export default function ExpSolution() {
                     alt=""
                     fill
                     quality={90}
+                    loading={loading(i < 4)}
+                    fetchPriority="low"
                     className="rounded-[1.25rem] object-cover"
                     sizes="(min-width:1024px) 17.5rem, 16.5rem"
                   />
@@ -706,6 +710,14 @@ export default function ExpSolution() {
                 </div>
               </li>
             ))}
+            {/* the other filters are not mounted: fetch their photos (same props, same files) */}
+            {warm && (
+              <li hidden>
+                {EXPERIENCES.filter((e) => e.tab !== filter).map((e) => (
+                  <Image key={e.slug} src={`/exp2/cards/xp-card-${e.slug}.jpg`} alt="" fill quality={90} loading="eager" fetchPriority="low" sizes="(min-width:1024px) 17.5rem, 16.5rem" />
+                ))}
+              </li>
+            )}
           </ul>
         </div>
 

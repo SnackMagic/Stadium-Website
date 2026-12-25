@@ -1,3 +1,4 @@
+import WarmImages from "./common/WarmImages";
 type Occasion = {
   label: string;
   /** /public/occasion-*.svg — 2.75rem circle tile + blue duotone glyph, exported from Figma */
@@ -149,6 +150,7 @@ export default function Occasions({
         <div className="flex w-full flex-col gap-6 lg:gap-[2.8125rem]">
           {rows.map((items, r) => (
             <div key={r} className="flex w-full overflow-hidden">
+              <WarmImages />
               <div
                 className={`flex w-max ${r % 2 === 1 ? "occ-rtl" : "occ-ltr"}`}
               >

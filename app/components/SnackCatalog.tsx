@@ -30,6 +30,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import { useSlideImages } from "@/hooks/useSlideImages";
 
 type Tab = "Snacks" | "Beverages" | "Pantry" | "Work & Play";
 
@@ -153,6 +154,7 @@ function Arrow({ dir, onClick }: { dir: "l" | "r"; onClick: () => void }) {
 
 export default function SnackCatalog() {
   const [active, setActive] = useState(0);
+  const { loading } = useSlideImages();
   const track = useRef<HTMLDivElement>(null);
   /* one card (348) + the carousel's own gap (24) */
   const scroll = (d: number) =>
@@ -235,7 +237,7 @@ export default function SnackCatalog() {
           data-animation="reveal"
           tabIndex={0} role="region" aria-label="Snack catalog carousel" className="flex snap-x snap-mandatory gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {visible.map((c) => (
+          {visible.map((c, i) => (
             <article
               key={c.slug}
               className="relative aspect-[348/460] w-[15rem] shrink-0 snap-start overflow-hidden rounded-[1.25rem] sm:w-[18rem] lg:w-[21.75rem]"
@@ -245,6 +247,8 @@ export default function SnackCatalog() {
                 alt={`${c.label} — ${c.tab}`}
                 fill
                 quality={90}
+                loading={loading(i < 4)}
+                fetchPriority="low"
                 className="object-cover"
                 sizes="(min-width:1024px) 21.75rem, (min-width:640px) 18rem, 15rem"
               />

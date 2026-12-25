@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { useSlideImages } from "@/hooks/useSlideImages";
 
 /* Logo heights OPTICALLY NORMALIZED 2026-06-12 (canvas ink-area audit,
    not raw Figma px): each logo's dark-pixel mass was measured against the
@@ -42,6 +43,7 @@ export default function TrustBand({
   trackAlign?: "items-end" | "items-center";
 } = {}) {
   const [paused, setPaused] = useState(false);
+  const { loading } = useSlideImages();
   const tapToggle = () => {
     if (window.matchMedia("(pointer: coarse)").matches) setPaused((p) => !p);
   };
@@ -111,7 +113,7 @@ export default function TrustBand({
                   alt={copy === 0 ? logo.alt : ""}
                   width={logo.width}
                   height={logo.height}
-                  loading="lazy"
+                  loading={loading(true)}
                   style={{ height: `${logo.height / 16}rem` }}
                   className={`w-auto max-w-none shrink-0 ${logoClassName}`}
                 />

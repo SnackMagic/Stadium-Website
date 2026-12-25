@@ -5,6 +5,7 @@ import Image from "next/image";
 
 import { HeroLogoWall, type HeroLogo } from "./HeroLogoWall";
 import QuoteMarquee, { QUOTE_ROW_MIN_H } from "./QuoteMarquee";
+import { useSlideImages } from "@/hooks/useSlideImages";
 
 export type TestimonialItem = {
   /* omit for a text-only card (no thumbnail) */
@@ -48,6 +49,7 @@ type TestimonialsProps = {
 };
 
 function TestimonialCard({ item }: { item: TestimonialItem }) {
+  const { loading } = useSlideImages();
   return (
     <figure className="flex flex-col lg:flex-row items-start gap-4 rounded-3xl bg-[#f2f2f2] p-6">
       <div
@@ -60,7 +62,7 @@ function TestimonialCard({ item }: { item: TestimonialItem }) {
               <p className="font-sans text-eyebrow-sm uppercase leading-4 text-pricing-ink">{item.eyebrow}</p>
             )}
             {item.logo && (
-              <Image src={item.logo} alt="" className="h-5 w-auto shrink-0 object-contain" />
+              <Image src={item.logo} alt="" loading={loading()} fetchPriority="low" className="h-5 w-auto shrink-0 object-contain" />
             )}
           </div>
         )}
@@ -96,6 +98,8 @@ function TestimonialCard({ item }: { item: TestimonialItem }) {
           src={item.image}
           alt={item.title}
           width={72}
+          loading={loading()}
+          fetchPriority="low"
           height={72}
           className="size-[72px] rounded-2xl object-cover max-lg:order-first lg:order-0"
         />

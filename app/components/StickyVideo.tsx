@@ -174,13 +174,13 @@ export default function StickyVideo() {
         ref={widgetRef}
         aria-hidden={!visible}
         inert={!visible}
-        className={`fixed bottom-4 right-4 z-30 w-[14rem] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:bottom-6 md:right-6 md:w-[17rem] ${
+        className={`fixed bottom-4 right-4 z-30 w-1/3 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:bottom-6 md:right-6 md:w-[17rem] ${
           visible
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-8 opacity-0"
         }`}
       >
-        <div className="group relative aspect-video overflow-hidden rounded-2xl bg-ink shadow-[0px_1.25rem_2.5rem_-0.5rem_rgba(0,0,0,0.45)] ring-1 ring-white/10">
+        <div className="group relative aspect-video overflow-hidden rounded-xl md:rounded-2xl bg-ink shadow-[0px_1.25rem_2.5rem_-0.5rem_rgba(0,0,0,0.45)] ring-1 ring-white/10">
           {thumbReady && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -209,8 +209,8 @@ export default function StickyVideo() {
             aria-haspopup="dialog"
             className="absolute inset-0 flex cursor-pointer items-center justify-center focus-visible:outline-white"
           >
-            <span className="flex size-11 items-center justify-center rounded-full bg-white/90 text-ink shadow-[0px_0.25rem_0.75rem_rgba(0,0,0,0.3)] backdrop-blur transition-transform duration-200 group-hover:scale-110">
-              <svg viewBox="0 0 14 14" className="size-4" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden>
+            <span className="flex size-8 items-center justify-center rounded-full md:size-11 bg-white/90 text-ink shadow-[0px_0.25rem_0.75rem_rgba(0,0,0,0.3)] backdrop-blur transition-transform duration-200 group-hover:scale-110">
+              <svg viewBox="0 0 14 14" className="size-3 md:size-4" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden>
                 <path d="M4.7 2.9v8.2L10.7 7z" />
               </svg>
             </span>
@@ -220,9 +220,9 @@ export default function StickyVideo() {
             type="button"
             onClick={() => setDismissed(true)}
             aria-label="Dismiss video"
-            className="absolute right-2 top-2 flex size-7 cursor-pointer items-center justify-center rounded-full bg-black/40 text-white backdrop-blur transition-colors duration-200 hover:bg-black/60 focus-visible:outline-white"
+            className="absolute right-1 top-1 flex size-6 md:right-2 md:top-2 md:size-7 cursor-pointer items-center justify-center rounded-full bg-black/40 text-white backdrop-blur transition-colors duration-200 hover:bg-black/60 focus-visible:outline-white"
           >
-            <svg viewBox="0 0 14 14" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+            <svg viewBox="0 0 14 14" className="size-3 md:size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
               <path d="m3.5 3.5 7 7M10.5 3.5l-7 7" />
             </svg>
           </button>

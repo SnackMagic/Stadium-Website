@@ -11,7 +11,10 @@ import {
   SNACKS_PRODUCTS,
   SWAG_PRODUCTS,
 } from "./catalog/products";
+import { PRINT_WALL, TRADE_WALL } from "./catalog/showData";
+import type { MosaicItem } from "./catalog/data";
 import { thumb } from "./catalog/thumb";
+import { useSlideImages, useWarmUrls } from "@/hooks/useSlideImages";
 
 /* "Things people actually keep." — the /new-home catalog teaser (Figma 6525:12451,
    "v2 colour wall"). A pill filter over a five-column masonry of product photos
@@ -21,7 +24,7 @@ import { thumb } from "./catalog/thumb";
    tiles; each category fills the same slots with its own first 15 products.
    Tablet shows 3 columns, mobile 2. */
 
-type Tab = "all" | "swag" | "gifts" | "snacks" | "experiences";
+type Tab = "all" | "swag" | "gifts" | "snacks" | "experiences" | "trade-shows" | "print";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "all", label: "All" },
@@ -29,6 +32,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "gifts", label: "Gifts" },
   { id: "snacks", label: "Snacks" },
   { id: "experiences", label: "Experiences" },
+  { id: "trade-shows", label: "Trade Shows" },
+  { id: "print", label: "Print" },
 ];
 
 /* the board's tiles, column by column (top → bottom) */
@@ -51,11 +56,20 @@ const SLOTS = [
   { h: [287, 294, 287], dur: 90, reverse: false, phase: 15 },
 ];
 
+/* Trade Shows and Print only exist as /catalog walls: read their photos row by row, so the
+   15 here are the ones at the top of those walls (stat tiles skipped). */
+const fromWall = (wall: MosaicItem[][]) =>
+  Array.from({ length: Math.max(...wall.map((col) => col.length)) }, (_, r) => wall.map((col) => col[r]))
+    .flat()
+    .flatMap((item) => (item?.kind === "product" ? [{ image: item.product.image }] : []));
+
 const CATEGORY: Record<Exclude<Tab, "all">, { image: string }[]> = {
   swag: SWAG_PRODUCTS,
   gifts: GIFTS_PRODUCTS,
   snacks: SNACKS_PRODUCTS,
   experiences: EXPERIENCES_PRODUCTS,
+  "trade-shows": fromWall(TRADE_WALL),
+  print: fromWall(PRINT_WALL),
 };
 
 function wallFor(tab: Tab): string[][] {
@@ -64,8 +78,8 @@ function wallFor(tab: Tab): string[][] {
   return SLOTS.map((_, c) => [0, 1, 2].map((r) => imgs[(r * 5 + c) % imgs.length]));
 }
 
-/* brands: logos only — the real marks from the catalog's own brand set, per tab. Experiences has
-   no brand marks in the catalog data, so it shows the "All" set. */
+/* brands: logos only — the real marks from the catalog's own brand set, per tab. Experiences,
+   Trade Shows and Print have no brand marks in the catalog data, so they show a general set. */
 const ALL_LOGOS = [...BRAND_LOGOS.swag, ...BRAND_LOGOS.gifts, ...BRAND_LOGOS.snacks];
 const logosNamed = (names: string[]) =>
   names.flatMap((n) => {
@@ -79,13 +93,25 @@ const BRANDS_BY_TAB: Record<Tab, ReturnType<typeof logosNamed>> = {
   gifts: logosNamed(["Apple", "Sony", "Logitech", "Ray-Ban", "Casio", "Crayola"]),
   snacks: logosNamed(["Hippeas", "Garrett Popcorn", "Milk Bar", "Pipcorn", "Tate's Bake Shop", "Hu Chocolate"]),
   experiences: logosNamed(["The North Face", "Carhartt", "Yeti", "Peter Millar"]),
+  "trade-shows": logosNamed(["The North Face", "Carhartt", "Yeti", "Peter Millar"]),
+  print: logosNamed(["The North Face", "Carhartt", "Yeti", "Peter Millar"]),
 };
+
+/* every other tab's photos and brand marks, fetched after the page has loaded */
+const WARM_URLS = [
+  ...new Set([
+    ...TABS.flatMap((t) => wallFor(t.id).flat().map((src) => thumb(src, "m"))),
+    ...Object.values(BRANDS_BY_TAB).flatMap((list) => list.map((b) => b.logo)),
+  ]),
+];
 
 export default function CatalogTeaser() {
   const [tab, setTab] = useState<Tab>("all");
   const uid = useId();
   const wall = wallFor(tab);
   const brands = BRANDS_BY_TAB[tab];
+  const { loading } = useSlideImages();
+  useWarmUrls(WARM_URLS);
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -131,7 +157,7 @@ export default function CatalogTeaser() {
               tabIndex={on ? 0 : -1}
               onClick={() => setTab(t.id)}
               onKeyDown={(e) => onKey(e, i)}
-              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-5 py-3 font-sans text-[0.75rem] font-bold uppercase leading-4 tracking-[0.0625rem] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-water md:px-6 ${on ? "bg-swag-ink text-white" : "text-swag-ink hover:bg-tray"
+              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-5 py-3 font-sans text-[0.75rem] font-bold uppercase leading-4 tracking-[0.0625rem] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-water md:px-4 lg:px-6 ${on ? "bg-swag-ink text-white" : "text-swag-ink hover:bg-tray"
                 }`}
             >
               {t.label}
@@ -171,7 +197,8 @@ export default function CatalogTeaser() {
                         key={src}
                         src={thumb(src, "m")}
                         alt=""
-                        loading="lazy"
+                        loading={loading(true)}
+                        fetchPriority="low"
                         style={{ aspectRatio: `232 / ${SLOTS[c].h[r]}` }}
                         className="w-full shrink-0 rounded-2xl bg-grey-100 object-cover"
                       />
@@ -205,7 +232,7 @@ export default function CatalogTeaser() {
                 <img
                   src={b.logo}
                   alt={b.name}
-                  loading="lazy"
+                  loading={loading(true)}
                   style={{ width: `${size.w}rem`, height: `${size.h}rem` }}
                   className="max-w-none object-contain brightness-0 opacity-55"
                 />

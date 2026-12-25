@@ -2697,3 +2697,19 @@ No Figma frame. Built from the shared page system with copy from the live page; 
 Intercom messenger (`app/lib/tracking/intercom.ts`), default launcher bottom-right; footer "Need Help?" opens it,
 or the help centre where the widget is not allowed to load. Below `md:`, pages with `[data-bottom-dock]`
 (/catalog) lift the launcher to `bottom: 6rem`.
+
+## Home catalog teaser — Trade Shows and Print tabs (2026-12-25)
+
+- `CatalogTeaser` pill: All · Swag · Gifts · Snacks · Experiences · Trade Shows · Print (scrolls sideways when narrow). Same wall, heights, loop and fade as the other tabs.
+- The two new tabs show the first 15 photos of their /catalog walls, read row by row. Brand row: the same general set as Experiences. "All" is unchanged (the board's 15 tiles).
+- Tab side padding: 20 on mobile, 16 on tablet (so all seven fit at 768), 24 from `lg`.
+
+## Mobile home hero video and film widget (2026-12-25)
+
+- Phone hero video box is 16:9, the clips' own ratio, so nothing is cropped (was 16:10).
+- Floating "Watch the film" widget below `md`: one third of the screen width (was 14rem), radius 12, play button 32, dismiss 24. `md` and up unchanged (17rem).
+- Hero clips: 720p AV1 (`*-10s-av1.mp4`) where supported, else the H.264 files. Phones no longer download the 1080p set; tablet and desktop still do.
+
+## Slide images — loading rule (2026-12-25)
+
+For anything swiped, tabbed, filtered or auto-rotated: what is on screen at the start loads with the page; everything behind it is fetched (low priority) once the page has finished loading, never on reveal. Save-Data visitors keep lazy loading. Use `useSlideImages` / `useWarmUrls` (`hooks/useSlideImages.ts`), or `<WarmImages />` inside a server-rendered marquee. Gate by media query where phone and desktop have separate markup, so hidden copies are never downloaded. Plain vertical grids and lists stay lazy.

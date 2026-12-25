@@ -89,6 +89,7 @@ import gridJewelryBox from "@/public/gift2/gf-hero-grid-jewelry-box.jpg";
 import gridFlowers from "@/public/gift2/gf-hero-grid-flowers.jpg";
 import gridLeatherWallet from "@/public/gift2/gf-hero-grid-leather-wallet.jpg";
 import { HeroLogoWall } from "./common/HeroLogoWall";
+import WarmImages from "./common/WarmImages";
 
 /* Hero photo grid (1261:5189). Slot order = Figma top-to-bottom; the layer
    names are the designer's, kept verbatim as the keys. */
@@ -137,6 +138,7 @@ function PhotoTrack({
         direction === "up" ? "gift-photo-track-up" : "gift-photo-track-down"
       } ${className}`}
     >
+      <WarmImages />
       {[0, 1].map((group) =>
         photos.map((photo, i) => (
           <div

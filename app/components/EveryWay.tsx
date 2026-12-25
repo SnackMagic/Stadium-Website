@@ -32,6 +32,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/app/lib/motion";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
+import { useSlideImages } from "@/hooks/useSlideImages";
 
 /* "One platform." — synced to the behavior spec (Figma 50:725). The headline is
    FOUR clickable lines that highlight one at a time (active = ink, rest = grey),
@@ -211,7 +212,7 @@ function QuoteNote({ quote }: { quote: Quote }) {
   );
 }
 
-function PhotoCard({ card }: { card: Card }) {
+function PhotoCard({ card, loading }: { card: Card; loading: "eager" | "lazy" }) {
   /* real product card — label BELOW the photo */
   return (
     <div className="group flex flex-col gap-4">
@@ -224,6 +225,8 @@ function PhotoCard({ card }: { card: Card }) {
           alt=""
           width={440}
           quality={90}
+          loading={loading}
+          fetchPriority="low"
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
 
@@ -263,6 +266,7 @@ function PendingCard({ card }: { card: Card }) {
    eager-loaded, so nothing pops in mid-slide). Swipe works too. */
 function PhoneDeck({ cards }: { cards: Card[] }) {
   const [idx, setIdx] = useState(0);
+  const { loading } = useSlideImages("(max-width: 767px)");
   const touchX = useRef<number | null>(null);
   const go = (d: 1 | -1) => setIdx((i) => (i + d + cards.length) % cards.length);
 
@@ -300,6 +304,8 @@ function PhoneDeck({ cards }: { cards: Card[] }) {
                     fill
                     sizes="100vw"
                     quality={90}
+                    loading={loading(i === 0)}
+                    fetchPriority="low"
                     className="object-cover"
                   />
                 ) : (
@@ -396,6 +402,8 @@ function PhoneDeck({ cards }: { cards: Card[] }) {
 export default function EveryWay({ updated = false }: { updated?: boolean } = {}) {
   const SEGMENTS = updated ? SEGMENTS_V2 : SEGMENTS_V1;
   const [active, setActive] = useState(0);
+  const deskImages = useSlideImages("(min-width: 768px)");
+  const phoneImages = useSlideImages("(max-width: 767px)");
   /* bumped on every click so the 5s timer starts over, even when the same line is clicked again */
   const [timerKey, setTimerKey] = useState(0);
   const reduced = usePrefersReducedMotion();
@@ -481,13 +489,26 @@ export default function EveryWay({ updated = false }: { updated?: boolean } = {}
         {/* Phone: one card at a time */}
         <PhoneDeck key={active} cards={SEGMENTS[active].cards} />
 
+        {/* the phone deck only mounts the active line, so the other lines' photos are fetched here
+            (same props as the deck, hence the same files) */}
+        {phoneImages.warm && (
+          <div hidden>
+            {SEGMENTS.flatMap((seg) => seg.cards).map(
+              (card) =>
+                card.image && (
+                  <Image key={card.label} src={card.image} alt="" fill sizes="100vw" quality={90} loading="eager" fetchPriority="low" />
+                ),
+            )}
+          </div>
+        )}
+
         {/* Card row — slides to the active line's deck */}
         <div className="-mb-4 overflow-hidden pb-4 max-md:hidden">
           <div
             className="flex transition-transform duration-1000 ease"
             style={{ transform: `translateX(-${active * 100}%)` }}
           >
-            {SEGMENTS.map((seg) => (
+            {SEGMENTS.map((seg, s) => (
               <ul
                 key={seg.label}
                 aria-hidden={SEGMENTS[active] !== seg}
@@ -496,7 +517,7 @@ export default function EveryWay({ updated = false }: { updated?: boolean } = {}
                 {seg.cards.map((card) => (
                   <li data-animation="reveal" key={card.label}>
                     {card.image ? (
-                      <PhotoCard card={card} />
+                      <PhotoCard card={card} loading={deskImages.loading(s === 0)} />
                     ) : (
                       <PendingCard card={card} />
                     )}

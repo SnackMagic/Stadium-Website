@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 
 import PillLink from "./PillLink";
+import { useSlideImages } from "@/hooks/useSlideImages";
 
 export type StepCardItem = {
   title: ReactNode;
@@ -61,6 +62,8 @@ export default function StepCards({
   cta,
 }: StepCardsProps) {
   const [active, setActive] = useState(0);
+  /* the closed panels of the desktop row */
+  const { loading } = useSlideImages("(min-width: 1024px)");
 
   if (!items.length) return null;
 
@@ -358,6 +361,8 @@ export default function StepCards({
                               src={item.image}
                               alt={item.imageAlt ?? ""}
                               quality={100}
+                              loading={loading(index === 0)}
+                              fetchPriority="low"
                               className="block h-auto w-full max-w-none"
                             />
                           ) : null}

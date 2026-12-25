@@ -2,6 +2,7 @@ import type { StaticImageData } from "next/image";
 import Image from "next/image";
 import CarouselControls from "./CarouselControls";
 import { ReactNode } from "react";
+import WarmImages from "./WarmImages";
 
 export type CatalogCarouselItem = {
   title: string;
@@ -97,6 +98,7 @@ export default function HorizontalCarousel(props: HorizontalCarouselProps) {
 
         {/* Carousel */}
         <div className="flex w-full flex-col gap-8 overflow-clip">
+          <WarmImages />
           <ul
             data-animation="reveal"
             id={trackId}

@@ -6,6 +6,7 @@ import { useState } from "react";
 import CarouselControls from "../common/CarouselControls";
 import PillLink from "../common/PillLink";
 import VideoModal from "./VideoModal";
+import { useSlideImages } from "@/hooks/useSlideImages";
 
 /* /about + /careers video-series / "Life at Stadium" rows. Same header and card language
    as HorizontalCarousel's "content" variant (#f7f7f7 r24 cards, Satoshi titles, #6b6c71
@@ -42,6 +43,7 @@ export default function EpisodeCarousel({
   items: EpisodeItem[];
 }) {
   const trackId = `episodes-${id}`;
+  const { loading } = useSlideImages();
   const [video, setVideo] = useState<{ id: string; title: string } | null>(null);
   return (
     <section aria-labelledby={`${trackId}-title`} className="w-full overflow-x-hidden bg-white">
@@ -80,7 +82,7 @@ export default function EpisodeCarousel({
             aria-label={`${title} — scrollable`}
             className="carousel-bleed flex gap-6 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {items.map((item) => (
+            {items.map((item, i) => (
               <li key={item.title} className="shrink-0">
                 <article className="group relative flex w-[18rem] shrink-0 flex-col gap-5 overflow-hidden rounded-3xl bg-[#f7f7f7] p-2 transition-shadow duration-200 has-[button:hover]:shadow-[0_0.75rem_2rem_rgba(22,23,27,0.12)] md:w-[21.5rem]">
                   <div className="relative aspect-video w-full overflow-hidden rounded-[1.25rem] bg-[#e0e0e0]">
@@ -89,6 +91,8 @@ export default function EpisodeCarousel({
                       alt={item.alt ?? item.title}
                       fill
                       quality={85}
+                      loading={loading(i < 3)}
+                      fetchPriority="low"
                       sizes="(min-width: 768px) 20.5rem, 17rem"
                       className="object-cover transition-transform duration-500 ease-out group-has-[button:hover]:scale-105"
                     />

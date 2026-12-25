@@ -121,7 +121,7 @@ function AuthLink({
     );
   }
   return (
-    <a href={`${APP_URL}/shops/login`} {...externalLinkProps(APP_URL)} onClick={onClick} className={className}>
+    <a href={`${APP_URL}/shops/login`} onClick={onClick} className={className}>
       Login/sign up
     </a>
   );

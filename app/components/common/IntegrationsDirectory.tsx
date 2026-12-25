@@ -15,6 +15,7 @@ import { useId, useMemo, useState } from "react";
 
 import PillLink from "./PillLink";
 import SectionIntro from "./SectionIntro";
+import { useSlideImages } from "@/hooks/useSlideImages";
 
 export type Integration = {
   name: string;
@@ -48,6 +49,7 @@ export default function IntegrationsDirectory({
 }: IntegrationsDirectoryProps) {
   const [filter, setFilter] = useState(filters[0]?.value ?? "all");
   const [query, setQuery] = useState("");
+  const { loading } = useSlideImages();
   const searchId = useId();
 
   const visible = useMemo(() => {
@@ -128,6 +130,8 @@ export default function IntegrationsDirectory({
                     <Image
                       src={item.logo.src}
                       alt=""
+                      loading={loading()}
+                      fetchPriority="low"
                       width={item.logo.width}
                       height={item.logo.height}
                       style={{ height: `${Math.min(item.logo.height, 45) / 16}rem` }}
