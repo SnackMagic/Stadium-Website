@@ -1434,7 +1434,7 @@ tablet/mobile derived with the standard breakpoint mapping).
 
 - Card `p-5 md:px-7 md:py-6` (max 45rem on /pricing, so topic rows stay on one line; fills its column on /book-a-call); row gap 14, column gap 16; label → control 5; controls `h-10` (40); textarea min 60.
 - Company size + usage are segmented buttons (38 min, 1px `field-border` dividers, selected `bg-pricing-ink` bold). Size labels `<100 · 101–500 · 501–2,000 · 2,000+`; usage question "How do you plan to use Stadium?". Submitted values are unchanged.
-- Demo topics are progressive: a dashed locked row (click jumps to the next missing answer) until name, valid email, phone, company, team, size and usage are filled, then they open after a 600ms pause and stay open. Category checkbox picks the whole row; the category sits beside its pills when the panel is at least 38.75rem wide, otherwise above them (pills keep their width when selected); topics are pills, selected `bg-pricing-ink` + lucide `check`.
+- Demo topics are collapsed behind a select-style row (never locked); clicking it expands them in place. Category checkbox picks the whole row; the category sits beside its pills when the panel is at least 38.75rem wide, otherwise above them (pills keep their width when selected); topics are pills, selected `bg-pricing-ink` + lucide `check`.
 - Checkboxes: lucide `square` / `square-check` (filled ink, white tick).
 - Optical centring: `optical-text` / `optical-field` utilities (+0.1em); chevrons and flag drop their upward nudge.
 
@@ -2669,4 +2669,7 @@ Ten places that link the three new pages to existing ones. No new tokens.
 - `/call-not-booked`: imported from https://dev.bystadium.com/call-not-booked. Same layout as `/thank-you`
   (`components/PostBooking.tsx`), eyebrow in `text-accent-punch-text`. No new tokens.
 - Submit error: `components/common/ErrorToast.tsx`, bottom centre, 10s, field-error tokens.
+- "Customize Your Demo" is collapsed by default: a select-style trigger (summary of picks) that expands the
+  topics in place. Still required; a submit with nothing picked opens it.
+- Lead API: `NEXT_PUBLIC_SM_API_HOST`, default `https://api.snackmagic.com` in every environment.
 - The calendar opens only after `/users/query` accepts the lead (`components/book-a-call/scheduler.ts`).

@@ -29,13 +29,11 @@ import ErrorToast from "./common/ErrorToast";
 /* ==========================================================================
    1. ENVIRONMENT CONFIGURATION & MODE SWITCHER
    ========================================================================== */
-// Which backend the form talks to: 'mock' | 'staging' | 'production'.
+// Which profile the form uses: 'mock' | 'staging' | 'production'.
 // Explicit NEXT_PUBLIC_APP_MODE wins (e.g. "mock" for offline work). Otherwise it
-// follows the deployment: NEXT_PUBLIC_APP_ENV=production → production backend
-// (api.snackmagic.com, live HubSpot form, stadium_router); anything else
-// (staging, development) → the STAGING backend (test-api.snackmagic.com, staging
-// HubSpot form GUIDs, test-inbound-router), so a staging deploy can never submit
-// to production.
+// follows the deployment: NEXT_PUBLIC_APP_ENV=production → live HubSpot form and
+// stadium_router; anything else → staging HubSpot form GUIDs and
+// test-inbound-router. The lead API is the same everywhere (SM_API_HOST below).
 const REQUESTED_MODE =
   (process.env.NEXT_PUBLIC_APP_MODE as "mock" | "staging" | "production" | undefined) ||
   (process.env.NEXT_PUBLIC_APP_ENV === "production" ? "production" : "staging");
@@ -45,6 +43,11 @@ const CURRENT_MODE: "mock" | "staging" | "production" =
   process.env.NEXT_PUBLIC_APP_ENV === "staging" && REQUESTED_MODE === "production"
     ? "staging"
     : REQUESTED_MODE;
+
+/* Where leads are saved. LIVE for every environment for now (there is no working
+   staging host), so test submissions create real leads. Override per environment
+   with NEXT_PUBLIC_SM_API_HOST (inlined at build time: redeploy after a change). */
+const SM_API_HOST = (process.env.NEXT_PUBLIC_SM_API_HOST || "https://api.snackmagic.com").replace(/\/+$/, "");
 
 const ENVIRONMENT_PROFILES = {
   // 🟢 MOCK MODE: Simulates 100% of network calls with realistic delays & console logs
@@ -66,10 +69,8 @@ const ENVIRONMENT_PROFILES = {
   // 🟡 STADIUM / SNACKMAGIC STAGING (Extracted from repo load-secrets.js)
   staging: {
     ENVIRONMENT: "staging",
-    SM_API_HOST:
-      process.env.NEXT_PUBLIC_SM_API_HOST || "https://test-api.snackmagic.com",
-    ORDER_SERVICE_API_URL: `${process.env.NEXT_PUBLIC_SM_API_HOST || "https://test-api.snackmagic.com"
-      }/api/v1/ams`,
+    SM_API_HOST,
+    ORDER_SERVICE_API_URL: `${SM_API_HOST}/api/v1/ams`,
     HUBSPOT_PORTAL_ID:
       process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID || "8084862",
     HUBSPOT_BOOK_A_CALL_FORM_GUID:
@@ -91,10 +92,8 @@ const ENVIRONMENT_PROFILES = {
   // 🔴 LIVE STADIUM PRODUCTION
   production: {
     ENVIRONMENT: "production",
-    SM_API_HOST:
-      process.env.NEXT_PUBLIC_SM_API_HOST || "https://api.snackmagic.com",
-    ORDER_SERVICE_API_URL: `${process.env.NEXT_PUBLIC_SM_API_HOST || "https://api.snackmagic.com"
-      }/api/v1/ams`,
+    SM_API_HOST,
+    ORDER_SERVICE_API_URL: `${SM_API_HOST}/api/v1/ams`,
     HUBSPOT_PORTAL_ID:
       process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID || "8084862",
     HUBSPOT_BOOK_A_CALL_FORM_GUID:
@@ -470,14 +469,16 @@ const SelectTrigger: FC<{
   error: boolean;
   errorId: string;
   placeholder: boolean;
+  /* false for a section that expands in place rather than a menu */
+  popup?: boolean;
   onClick: () => void;
   children: React.ReactNode;
-}> = ({ id, open, error, errorId, placeholder, onClick, children }) => (
+}> = ({ id, open, error, errorId, placeholder, popup = true, onClick, children }) => (
   <button
     id={id}
     type="button"
     onClick={onClick}
-    aria-haspopup="true"
+    aria-haspopup={popup || undefined}
     aria-expanded={open}
     aria-describedby={error ? errorId : undefined}
     className={`${FIELD} flex h-10 cursor-pointer items-center gap-2 text-left ${fieldState(error, open)}`}
@@ -557,26 +558,11 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
   const [isRoleOtherActive, setIsRoleOtherActive] = useState(false);
 
-  // Demo topics open once, after the required answers above them
-  const [isDemoUnlocked, setIsDemoUnlocked] = useState(false);
-  const firstMissingField = (
-    [
-      ["fullName", formValues.fullName.value.trim()],
-      ["email", EMAIL_REGEX.test(formValues.email.value)],
-      ["phone", formValues.phone.value.trim()],
-      ["companyName", formValues.companyName.value.trim()],
-      ["role", formValues.role.value.trim()],
-      ["companySize", formValues.companySize.value],
-      ["stadiumUsage", formValues.stadiumUsage.value.trim()],
-    ] as const
-  ).find(([, done]) => !done)?.[0];
-
-  useEffect(() => {
-    if (isDemoUnlocked || firstMissingField) return;
-    // Waits for a pause, so the topics don't open in the middle of typing
-    const timer = setTimeout(() => setIsDemoUnlocked(true), 600);
-    return () => clearTimeout(timer);
-  }, [isDemoUnlocked, firstMissingField, formValues]);
+  // Demo topics start collapsed, so the form doesn't open with every option showing
+  const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const demoSelection = formValues.offerings.value
+    .map((title) => (title === "Other" && formValues.offerings.otherValue.trim()) || title)
+    .join(", ");
 
   // ReCAPTCHA ref
   const recaptchaRef = useRef<ReCAPTCHA>(null);
@@ -743,9 +729,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     const hasOfferings =
       formValues.offerings.value.length > 0 ||
       formValues.offerings.otherValue.trim().length > 0;
-    // Topics that haven't opened yet can't be asked for
-    const topicsHidden = !isDemoUnlocked && !!firstMissingField;
-    if (!hasOfferings && !topicsHidden) errors.offerings = "Select at least one thing you want to learn about";
+    if (!hasOfferings) errors.offerings = "Select at least one thing you want to learn about";
 
     return errors;
   };
@@ -760,7 +744,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     setSubmitStatus("Submitting your details…");
 
     const errors = validateForm();
-    if (errors.offerings) setIsDemoUnlocked(true);
+    if (errors.offerings) setIsDemoOpen(true);
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       setIsLoading(false);
@@ -1358,13 +1342,22 @@ export const BookACallForm: FC<BookACallFormProps> = ({
           <div ref={offeringsRef} className={`${wrap} md:col-span-2`}>
             <span id={ids.offerings} className={LABEL}>
               Customize Your Demo
-              {isDemoUnlocked && (
-                <span className="ml-1.5 font-normal normal-case tracking-normal text-grey-500">
-                  Select all that apply
-                </span>
-              )}
+              <span className="ml-1.5 font-normal normal-case tracking-normal text-grey-500">
+                Select all that apply
+              </span>
             </span>
-            {isDemoUnlocked ? (
+            <SelectTrigger
+              id={`${ids.offerings}-toggle`}
+              popup={false}
+              open={isDemoOpen}
+              error={!!formErrors.offerings}
+              errorId={errId("offerings")}
+              placeholder={!demoSelection}
+              onClick={() => setIsDemoOpen((open) => !open)}
+            >
+              {demoSelection || "Choose the topics you’d like to see"}
+            </SelectTrigger>
+            {isDemoOpen && (
               <div role="group" aria-labelledby={ids.offerings}>
                 <DemoTopics
                   offerings={DEMO_OFFERINGS}
@@ -1375,14 +1368,6 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                   otherInputClassName={`${FIELD} optical-field h-8 min-w-40 flex-1 ${fieldState(false)}`}
                 />
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => firstMissingField && focusField(firstMissingField)}
-                className="flex min-h-field-h w-full cursor-pointer items-center rounded-xl border border-dashed border-field-border-hover bg-grey-100 px-3.5 py-2.5 text-left font-sans text-field text-field-placeholder"
-              >
-                <span className="optical-text">Finish the details above to choose your demo topics</span>
-              </button>
             )}
             {formErrors.offerings && (
               <FieldError id={errId("offerings")}>{formErrors.offerings}</FieldError>
