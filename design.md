@@ -2672,4 +2672,5 @@ Ten places that link the three new pages to existing ones. No new tokens.
 - "Customize Your Demo" is collapsed by default: a select-style trigger (summary of picks) that expands the
   topics in place. Still required; a submit with nothing picked opens it.
 - Lead API: `NEXT_PUBLIC_SM_API_HOST`, default `https://api.snackmagic.com` in every environment.
-- The calendar opens only after `/users/query` accepts the lead (`components/book-a-call/scheduler.ts`).
+  The browser posts to `/api/book-a-call` (our server), which forwards it: the API refuses `vercel.app` origins.
+- The calendar opens only after `/api/book-a-call` accepts the lead (`components/book-a-call/scheduler.ts`).

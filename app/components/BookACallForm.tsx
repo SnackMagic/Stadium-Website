@@ -33,7 +33,7 @@ import ErrorToast from "./common/ErrorToast";
 // Explicit NEXT_PUBLIC_APP_MODE wins (e.g. "mock" for offline work). Otherwise it
 // follows the deployment: NEXT_PUBLIC_APP_ENV=production → live HubSpot form and
 // stadium_router; anything else → staging HubSpot form GUIDs and
-// test-inbound-router. The lead API is the same everywhere (SM_API_HOST below).
+// test-inbound-router. Leads are saved the same way everywhere (app/api/book-a-call).
 const REQUESTED_MODE =
   (process.env.NEXT_PUBLIC_APP_MODE as "mock" | "staging" | "production" | undefined) ||
   (process.env.NEXT_PUBLIC_APP_ENV === "production" ? "production" : "staging");
@@ -44,17 +44,10 @@ const CURRENT_MODE: "mock" | "staging" | "production" =
     ? "staging"
     : REQUESTED_MODE;
 
-/* Where leads are saved. LIVE for every environment for now (there is no working
-   staging host), so test submissions create real leads. Override per environment
-   with NEXT_PUBLIC_SM_API_HOST (inlined at build time: redeploy after a change). */
-const SM_API_HOST = (process.env.NEXT_PUBLIC_SM_API_HOST || "https://api.snackmagic.com").replace(/\/+$/, "");
-
 const ENVIRONMENT_PROFILES = {
   // 🟢 MOCK MODE: Simulates 100% of network calls with realistic delays & console logs
   mock: {
     ENVIRONMENT: "mock",
-    SM_API_HOST: "https://mock-api.local",
-    ORDER_SERVICE_API_URL: "https://mock-api.local/api/v1/ams",
     HUBSPOT_PORTAL_ID: "8084862",
     HUBSPOT_BOOK_A_CALL_FORM_GUID: "mock-full-form-guid",
     HUBSPOT_BOOK_A_CALL_PARTIAL_FORM_GUID: "mock-partial-form-guid",
@@ -69,8 +62,6 @@ const ENVIRONMENT_PROFILES = {
   // 🟡 STADIUM / SNACKMAGIC STAGING (Extracted from repo load-secrets.js)
   staging: {
     ENVIRONMENT: "staging",
-    SM_API_HOST,
-    ORDER_SERVICE_API_URL: `${SM_API_HOST}/api/v1/ams`,
     HUBSPOT_PORTAL_ID:
       process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID || "8084862",
     HUBSPOT_BOOK_A_CALL_FORM_GUID:
@@ -92,8 +83,6 @@ const ENVIRONMENT_PROFILES = {
   // 🔴 LIVE STADIUM PRODUCTION
   production: {
     ENVIRONMENT: "production",
-    SM_API_HOST,
-    ORDER_SERVICE_API_URL: `${SM_API_HOST}/api/v1/ams`,
     HUBSPOT_PORTAL_ID:
       process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID || "8084862",
     HUBSPOT_BOOK_A_CALL_FORM_GUID:
@@ -404,14 +393,14 @@ const SUBMIT_ERROR = "Something went wrong. Please try again in a few minutes.";
 
 export const bookACallBackendApi = async (payload: Record<string, unknown>) => {
   if (ENV_CONFIG.IS_SIMULATED) {
-    console.log("⚡️ [MOCK MODE] Stadium Backend API POST /users/query:", payload);
+    console.log("⚡️ [MOCK MODE] Stadium Backend API POST /api/book-a-call:", payload);
     // Simulate brief server latency
     await new Promise((r) => setTimeout(r, 300));
     return { success: true, signupRequired: false, mocked: true };
   }
   /* Throws unless the server accepted the lead — the calendar must not open
      otherwise. */
-  const res = await fetch(`${ENV_CONFIG.ORDER_SERVICE_API_URL}/users/query`, {
+  const res = await fetch("/api/book-a-call", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
