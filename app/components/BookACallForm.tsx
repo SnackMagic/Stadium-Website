@@ -34,7 +34,7 @@ import ErrorToast from "./common/ErrorToast";
 // Explicit NEXT_PUBLIC_APP_MODE wins (e.g. "mock" for offline work). Otherwise it
 // follows the deployment: NEXT_PUBLIC_APP_ENV=production → live HubSpot form and
 // stadium_router; anything else → staging HubSpot form GUIDs and
-// test-inbound-router. Leads are saved the same way everywhere (app/api/book-a-call).
+// test-inbound-router. Leads are saved the same way everywhere (app/forms/book-a-call).
 const REQUESTED_MODE =
   (process.env.NEXT_PUBLIC_APP_MODE as "mock" | "staging" | "production" | undefined) ||
   (process.env.NEXT_PUBLIC_APP_ENV === "production" ? "production" : "staging");
@@ -404,14 +404,14 @@ const SUBMIT_ERROR = "Something went wrong. Please try again in a few minutes.";
 
 export const bookACallBackendApi = async (payload: Record<string, unknown>) => {
   if (ENV_CONFIG.IS_SIMULATED) {
-    console.log("⚡️ [MOCK MODE] Stadium Backend API POST /api/book-a-call:", payload);
+    console.log("⚡️ [MOCK MODE] Stadium Backend API POST /forms/book-a-call:", payload);
     // Simulate brief server latency
     await new Promise((r) => setTimeout(r, 300));
     return { success: true, signupRequired: false, mocked: true };
   }
   /* Throws unless the server accepted the lead — the calendar must not open
      otherwise. */
-  const res = await fetch("/api/book-a-call", {
+  const res = await fetch("/forms/book-a-call", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
