@@ -67,7 +67,7 @@ const SEGMENTS_V1: Segment[] = [
       { label: "Swag", image: swagImg },
       { label: "Gifting", image: giftingImg },
       { label: "Snack Boxes", image: snacksImg },
-      { label: "Hosted Experience", image: hostedImg },
+      { label: "Hosted Experiences", image: hostedImg },
     ],
   },
   {
@@ -110,7 +110,7 @@ const V2_CARDS: Card[][] = [
     { label: "Swag", image: v2Swag },
     { label: "Gifting", image: v2Gifting },
     { label: "Snack Boxes", image: v2Snacks },
-    { label: "Hosted Experience", image: v2Hosted },
+    { label: "Hosted Experiences", image: v2Hosted },
   ],
   [
     { label: "Company Stores", image: v2Stores },
