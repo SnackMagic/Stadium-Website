@@ -94,6 +94,8 @@ export async function openScheduler({
   router,
   lead,
   debug,
+  domElement,
+  signal,
   onBooked,
   onNotBooked,
   onFailed,
@@ -102,11 +104,17 @@ export async function openScheduler({
   router: string;
   lead: Record<string, unknown>;
   debug: boolean;
+  /* selector: show the calendar inside the page instead of as a popup */
+  domElement?: string;
+  /* abandons the attempt (the inline calendar's page was left) */
+  signal?: AbortSignal;
   onBooked: () => void;
   onNotBooked: () => void;
   onFailed: (issue: CalendarIssue) => void;
 }) {
-  if (!(await loadChiliPiper())) {
+  const ready = await loadChiliPiper();
+  if (signal?.aborted) return;
+  if (!ready) {
     console.error("ChiliPiper did not load; the lead is saved but no calendar can open.");
     onFailed("unavailable");
     return;
@@ -127,7 +135,10 @@ export async function openScheduler({
   };
 
   const notBooked = () => {
-    if (leave()) onNotBooked();
+    if (!leave()) return;
+    onNotBooked();
+    /* the next page arrives without a reload, so the popup has to go by hand */
+    if (!domElement) closeCalendar();
   };
 
   const fail = (issue: CalendarIssue) => {
@@ -148,6 +159,8 @@ export async function openScheduler({
   const routeTimer = setTimeout(() => {
     if (!routed) fail("unavailable");
   }, ROUTE_TIMEOUT_MS);
+
+  signal?.addEventListener("abort", () => void leave(), { once: true });
 
   /* The router does not call onClose: on close (and possibly after booking) it
      posts a REDIRECT that ChiliPiper's script follows to another site. A
@@ -185,6 +198,7 @@ export async function openScheduler({
       map: true,
       trigger: "ThirdPartyForm",
       lead,
+      ...(domElement ? { domElement } : {}),
       onSuccess: confirmBooked,
       onClose: notBooked,
       onError: (err: unknown) => {

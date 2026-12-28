@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import NotBooked from "../components/post-booking/NotBooked";
 import PostBooking from "../components/PostBooking";
 
 /* /call-not-booked — imported from https://dev.bystadium.com/call-not-booked
@@ -16,11 +17,8 @@ export const metadata: Metadata = {
 
 export default function CallNotBookedPage() {
   return (
-    <PostBooking
-      eyebrow="Just one more step"
-      eyebrowClassName="text-accent-punch-text"
-      title="You haven’t selected a time"
-      body="No worries, we’ll email you shortly to select a time. In the meantime, why wait? Get started to see how easy it is to recognize and celebrate your team in one place."
-    />
+    <PostBooking>
+      <NotBooked />
+    </PostBooking>
   );
 }

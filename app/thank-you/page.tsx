@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import BookingDetails from "../components/BookingDetails";
+import BookingConfirmed from "../components/post-booking/BookingConfirmed";
 import PostBooking from "../components/PostBooking";
 
 /* /thank-you — recreated from https://www.bystadium.com/thank-you (measured
@@ -18,13 +18,8 @@ export const metadata: Metadata = {
 
 export default function ThankYouPage() {
   return (
-    <PostBooking
-      eyebrow="You’re all set!"
-      eyebrowClassName="text-accent-water-text"
-      title="Thanks for booking your call"
-      body="Your call’s officially on the calendar! While you wait, get started to see how effortless recognition, swag, and gifting can be."
-    >
-      <BookingDetails />
+    <PostBooking>
+      <BookingConfirmed />
     </PostBooking>
   );
 }

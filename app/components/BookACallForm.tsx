@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import React, {
   useState,
   useEffect,
@@ -25,6 +26,8 @@ import {
 import { DemoTopics, LucideCheckbox, Segmented } from "./book-a-call/ExpandedFields";
 import CalendarNotice from "./book-a-call/CalendarNotice";
 import { loadChiliPiper, openScheduler, type CalendarIssue } from "./book-a-call/scheduler";
+import { saveSignupRequired } from "@/app/lib/booking";
+import { setPendingLead } from "@/app/lib/pending-lead";
 import ErrorToast from "./common/ErrorToast";
 
 /* ==========================================================================
@@ -420,7 +423,7 @@ export const bookACallBackendApi = async (payload: Record<string, unknown>) => {
     console.log("⚡️ [MOCK MODE] Stadium Backend API POST /forms/book-a-call:", payload);
     // Simulate brief server latency
     await new Promise((r) => setTimeout(r, 300));
-    return { success: true, signupRequired: false, mocked: true };
+    return { signupRequired: false };
   }
   /* Throws unless the server accepted the lead — the calendar must not open
      otherwise. */
@@ -431,6 +434,7 @@ export const bookACallBackendApi = async (payload: Record<string, unknown>) => {
     signal: AbortSignal.timeout(SUBMIT_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`Book a call API answered ${res.status}`);
+  return (await res.json().catch(() => ({}))) as { signupRequired?: boolean };
 };
 
 /* ==========================================================================
@@ -567,6 +571,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   // Countries
   const [selectedCountry, setSelectedCountry] = useState(COUNTRIES[0]);
   const [countrySearch, setCountrySearch] = useState("");
+  const router = useRouter();
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
 
   // Team dropdown
@@ -858,7 +863,8 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       };
 
       // 4. Submit to Stadium Order Service API
-      await bookACallBackendApi(parsedPayload);
+      const { signupRequired } = await bookACallBackendApi(parsedPayload);
+      saveSignupRequired(signupRequired);
 
       // 5. GA4 Analytics Event
       const analyticsPayload = {
@@ -914,7 +920,9 @@ export const BookACallForm: FC<BookACallFormProps> = ({
 
       setSubmitStatus("Details submitted. Loading scheduling options…");
       openCalendar(analyticsPayload, onScheduleSuccess, () => {
-        window.location.href = ENV_CONFIG.CALL_NOT_BOOKED_PAGE_URL;
+        /* no reload, so the lead stays in memory and that page can reopen the calendar */
+        setPendingLead(analyticsPayload);
+        router.push(ENV_CONFIG.CALL_NOT_BOOKED_PAGE_URL);
       }, (issue) => {
         submittingRef.current = false;
         setIsLoading(false);

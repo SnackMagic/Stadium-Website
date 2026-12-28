@@ -241,6 +241,10 @@
   --color-pricing-sky: #d8e7fd; /* hero eyebrow, popular pill, featured card hairline */
   --color-pricing-tray: #f7f7f7; /* pass-card title block */
   --color-pricing-cell: #f2f2f2; /* comparison cell + secondary pass button fill */
+  --color-status-success-tint: #ddf5e3; /* "Confirmed" pill */
+  --color-status-success-text: #226104; /* brand Parsley */
+  --color-status-warning-tint: #fff3cc; /* "Just one more step" pill */
+  --color-status-warning-text: #674f02; /* brand Bronze */
   --color-pricing-ink: #16171b; /* pass/table text, Explore cell */
   --color-pricing-cta: #111111; /* featured pass "Talk to sales" fill */
   /* /pricing restyle — mirrors bystadium.com/go/pricing: light #eff0f2 page, white r16 cards,
@@ -388,6 +392,9 @@
   --text-display-demo--line-height: 1.02;
   --text-display-demo--letter-spacing: -0.09375rem;
   --text-display-demo--font-weight: 700;
+  --text-display-confirm: 3rem; /* 48 / 54 — /thank-you + /call-not-booked headline */
+  --text-display-confirm--line-height: 3.375rem;
+  --text-display-confirm--font-weight: 700;
   --text-body-xl: 1.1875rem; /* 19 / 1.52 — /book-a-call hero intro */
   --text-body-xl--line-height: 1.52;
   --text-heading-xl: 2.75rem; /* 44 / 1.08 / −0.5px — comparison title */

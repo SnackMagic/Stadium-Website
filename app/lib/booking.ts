@@ -60,3 +60,23 @@ export function readBooking(): string | null {
     return null;
   }
 }
+
+/* Whether the person who just sent the form still needs an account (from the
+   lead API): picks "Create account" or "Log in". A yes/no only. */
+const SIGNUP_KEY = "stadium:signup-required";
+
+export function saveSignupRequired(value: boolean | undefined) {
+  try {
+    if (typeof value === "boolean") sessionStorage.setItem(SIGNUP_KEY, String(value));
+    else sessionStorage.removeItem(SIGNUP_KEY);
+  } catch {}
+}
+
+/* "true" | "false" | null (unknown: a direct visit, or blocked storage) */
+export function readSignupRequired(): string | null {
+  try {
+    return sessionStorage.getItem(SIGNUP_KEY);
+  } catch {
+    return null;
+  }
+}

@@ -2,7 +2,9 @@
    passes it on, because the API only accepts browser calls from a few domains:
    posted directly, every submit from a vercel.app address was refused.
 
-   The status is passed through: the form opens the calendar only on 2xx. */
+   The status is passed through: the form opens the calendar only on 2xx.
+   On success the API's answer to "does this person still need an account?" is
+   passed back too (nothing else from the reply). */
 
 /* LIVE for every environment for now (there is no working staging host), so test
    submissions create real leads. Override with NEXT_PUBLIC_SM_API_HOST (inlined
@@ -49,7 +51,10 @@ export async function POST(request: Request) {
     });
     // The API names the field it rejected (no submitted values): keep it in the logs
     if (!res.ok) console.error("Book a call API answered", res.status, (await res.text()).slice(0, 300));
-    return new Response(null, { status: res.ok ? 200 : 502 });
+    if (!res.ok) return new Response(null, { status: 502 });
+    const reply = await res.json().catch(() => null);
+    const signupRequired = reply?.signup_required ?? reply?.signupRequired;
+    return Response.json(typeof signupRequired === "boolean" ? { signupRequired } : {});
   } catch (err) {
     console.error("Book a call API unreachable:", errorCode(err), err);
     return new Response(null, { status: 502 });
