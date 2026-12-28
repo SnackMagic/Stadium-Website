@@ -362,7 +362,7 @@ function buildCss(htmlParts, jsFile) {
           return classTokens(s).every((c) => used.has(c));
         });
         // font custom properties declared on next/font classes (e.g. .overpass-module__variable)
-        node.walkDecls(/^--font-/, (d) => { if (/__variable/.test(node.selector)) fontVars.push([d.prop, d.value]); });
+        node.walkDecls(/^--font-/, (d) => { if (/_variable(?![\w-])/.test(node.selector)) fontVars.push([d.prop, d.value]); });
         if (!keep.length) { node.remove(); return; }
         node.selectors = keep.map(mapRoot);
         if (node.parent === container && !node.nodes.length) node.remove();
@@ -418,6 +418,9 @@ const fontVarCss = [...new Map(headerBuild.fontVars).entries()]
     return `${prop}: ${v}, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;`;
   })
   .join("\n  ");
+
+if (!fontVarCss.includes("--font-overpass") || !fontVarCss.includes("--font-satoshi:"))
+  throw new Error("Font variables not found in the build CSS (did Next rename the next/font classes?)");
 
 const extraCss = readFileSync(join(ROOT, "wp-shell", "extra.css"), "utf8").replaceAll("__FONT_VARS__", fontVarCss);
 

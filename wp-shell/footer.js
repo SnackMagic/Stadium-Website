@@ -2,7 +2,11 @@
    Vanilla JS, no dependencies. Runs in an IIFE and only touches the shadow root of
    #sdm-footer-host. Mirrors the footer part of app/components/PageClose.tsx and the
    footer handlers in app/components/tracking/ConsentManager.tsx.
-   Re-generate with `node scripts/build-wp-shell.mjs` (see wp-shell/README.md). */
+   Re-generate with `node scripts/build-wp-shell.mjs` (see wp-shell/README.md).
+
+   @tw-classes (class names this script adds at runtime)
+   font-sans text-body-md text-grey-400 text-[#ff8a9e]
+   @end */
 (function () {
   'use strict';
 
@@ -42,12 +46,13 @@
     } catch (err) { /* never break the page for analytics */ }
   }
 
-  /* "Cookie Preferences" -> Osano drawer. "Need Help?" -> Zendesk messenger, else the help center. */
+  /* "Cookie Preferences" -> Osano drawer. "Need Help?" -> Intercom (or a Zendesk widget the host page loads), else the help center. */
   function openCookiePreferences() {
     var cm = window.Osano && window.Osano.cm;
     if (cm && cm.showDrawer) cm.showDrawer('osano-cm-dom-info-dialog-open');
   }
   function openHelp() {
+    if (typeof window.Intercom === 'function') { window.Intercom('show'); return; }
     var zE = window.zE;
     if (typeof zE === 'function') {
       try { zE('messenger', 'open'); } catch (e) { /* not a Messenger snippet */ }
@@ -86,10 +91,14 @@
       document.head.appendChild(script);
     }
     var tries = 0;
+    var started = false;
     var timer = setInterval(function () {
       tries += 1;
       /* the script does not start by itself when added after page load: start it, without the floating icon */
-      if (tries === 5 && window.acsbJS && !window.acsbJS.initialized) window.acsbJS.init({ hideTrigger: true });
+      if (tries >= 5 && !started && window.acsbJS && !window.acsbJS.initialized) {
+        started = true;
+        window.acsbJS.init({ hideTrigger: true });
+      }
       if (!acsbReady() && tries <= 60) return;
       clearInterval(timer);
       acsbLoading = false;
@@ -101,6 +110,61 @@
   root.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest && ev.target.closest('[data-acsb-custom-trigger]');
     if (b) openAccessibility(b);
+  });
+
+  /* Newsletter signup (mirrors NewsletterSignup.tsx): post the address straight to HubSpot. */
+  var sending = false;
+  function message(form, id, role, color, text) {
+    var p = document.createElement('p');
+    p.id = id;
+    p.setAttribute('role', role);
+    p.className = 'font-sans text-body-md ' + color;
+    p.textContent = text;
+    form.parentNode.appendChild(p);
+  }
+  function subscribe(form, input) {
+    if (sending) return;
+    var errorId = input.id + '-error';
+    var old = root.getElementById(errorId);
+    if (old) old.parentNode.removeChild(old);
+    input.setAttribute('aria-invalid', 'false');
+    input.removeAttribute('aria-describedby');
+    function fail(text) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', errorId);
+      message(form, errorId, 'alert', 'text-[#ff8a9e]', text);
+    }
+    var value = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { fail('Please enter a valid email address.'); return; }
+    var button = form.querySelector('button[type="submit"]');
+    var hutk = document.cookie.match(/(?:^|; )hubspotutk=([^;]+)/);
+    var context = { pageUri: location.href, pageName: 'Newsletter' };
+    if (hutk) context.hutk = hutk[1];
+    sending = true;
+    button.disabled = true;
+    function failed(err) {
+      sending = false;
+      button.disabled = false;
+      if (window.console) console.error('Newsletter signup:', err);
+      fail('Something went wrong. Please try again.');
+    }
+    var request = new XMLHttpRequest();
+    request.open('POST', 'https://api.hsforms.com/submissions/v3/integration/submit/8084862/ad7c569a-20ff-4df3-a096-9bd07657e01e');
+    request.setRequestHeader('Content-Type', 'application/json');
+    request.timeout = 20000;
+    request.onload = function () {
+      if (request.status < 200 || request.status >= 300) { failed('HubSpot answered ' + request.status); return; }
+      message(form, input.id + '-done', 'status', 'text-grey-400', 'Thank you for subscribing!');
+      form.parentNode.removeChild(form);
+    };
+    request.onerror = request.ontimeout = function () { failed('request failed'); };
+    request.send(JSON.stringify({ fields: [{ objectTypeId: '0-1', name: 'email', value: value }], context: context }));
+  }
+  root.addEventListener('submit', function (ev) {
+    var input = ev.target.querySelector('input[type="email"]');
+    if (!input) return;
+    ev.preventDefault();
+    subscribe(ev.target, input);
   });
 
   root.addEventListener('click', function (ev) {
