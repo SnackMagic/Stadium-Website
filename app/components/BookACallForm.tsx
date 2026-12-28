@@ -285,6 +285,19 @@ export const normalizePhone = (value: string, dialCode = "+1") => {
 };
 
 /* URL parameters end up in the CRM lead, so keep only short plain labels (pass and brand names). */
+/* ?sourceOrigin= names the brand site that sent the visitor. Same mapping as the
+   original form (sbs-frontend): anything unknown counts as Stadium. */
+const SOURCE_ORIGINS: Record<string, string> = {
+  snackmagic: "SnackMagic",
+  swagmagic: "SwagMagic",
+  confetti: "Confetti",
+  superiordishes: "SuperiorDishes",
+  stadium: "Stadium",
+  teambuilds: "TeamBuilds",
+};
+export const getDisplayedSourceOrigin = (key: string | null) =>
+  SOURCE_ORIGINS[key ?? ""] ?? "Stadium";
+
 const cleanParam = (value: string | null) =>
   (value ?? "").replace(/[^\p{L}\p{N} &+.'_-]/gu, "").trim().slice(0, 60);
 
@@ -616,36 +629,48 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     }
   }, []);
 
-  // Partial lead capture on blur
-  const handleEmailAndPhoneBlur = () => {
-    if (!formValues.email.value || !EMAIL_REGEX.test(formValues.email.value)) return;
+  /* Partial lead: once the email is valid, every change is logged to HubSpot, so
+     a visitor who leaves shows how far they got. Waits for a pause in typing, and
+     for the email field to be left, so a half-typed address is never sent. */
+  const lastPartialRef = useRef("");
+  useEffect(() => {
+    const email = formValues.email.value;
+    if (!EMAIL_REGEX.test(email)) return;
+    const timer = setTimeout(() => {
+      if (submittingRef.current) return; // the full submission covers it
+      if (emailRef.current?.contains(document.activeElement)) return;
 
-    // HubSpot's own field names: anything else is silently dropped
-    const { firstName, lastName } = formValues.fullName.value.trim()
-      ? getFirstAndLastName(formValues.fullName.value)
-      : { firstName: "", lastName: "" };
-    const values: Record<string, string> = {
-      first_name: firstName,
-      last_name: lastName,
-      email: formValues.email.value,
-      role: formValues.role.value,
-      country: selectedCountry.name,
-      additionalinfo: formValues.additionalinfo.value,
-      company_size: formValues.companySize.value,
-      phone: formValues.phone.value ? `${selectedCountry.dialCode} ${formValues.phone.value}` : "",
-      offerings: formValues.offerings.value.join(", "),
-      stadium_usage: formValues.stadiumUsage.value,
-    };
-    const payload = Object.entries(values)
-      .filter(([, value]) => value)
-      .map(([key, value]) => ({ name: BOOK_A_CALL_HUBSPOT_FORM_MAPPING[key], value }));
+      // HubSpot's own field names: anything else is silently dropped
+      const { firstName, lastName } = formValues.fullName.value.trim()
+        ? getFirstAndLastName(formValues.fullName.value)
+        : { firstName: "", lastName: "" };
+      const values: Record<string, string> = {
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        role: formValues.role.value,
+        country: selectedCountry.name,
+        additionalinfo: formValues.additionalinfo.value,
+        company_size: formValues.companySize.value,
+        phone: formValues.phone.value ? `${selectedCountry.dialCode} ${formValues.phone.value}` : "",
+        offerings: formValues.offerings.value.join(", "),
+        stadium_usage: formValues.stadiumUsage.value,
+      };
+      const fields = Object.entries(values)
+        .filter(([, value]) => value)
+        .map(([key, value]) => ({ name: BOOK_A_CALL_HUBSPOT_FORM_MAPPING[key], value }));
+      const signature = JSON.stringify(fields);
+      if (signature === lastPartialRef.current) return;
+      lastPartialRef.current = signature;
 
-    submitToHubSpotAPI(
-      ENV_CONFIG.HUBSPOT_BOOK_A_CALL_PARTIAL_FORM_GUID,
-      payload,
-      typeof document !== "undefined" ? document.title : "Book a Call"
-    );
-  };
+      submitToHubSpotAPI(
+        ENV_CONFIG.HUBSPOT_BOOK_A_CALL_PARTIAL_FORM_GUID,
+        fields,
+        document.title || "Book a Call"
+      );
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [formValues, selectedCountry, isEmailTouched]);
 
   // Generic Field Change Handler
   const handleFieldChange = (name: string, value: unknown, extra: Record<string, unknown> = {}) => {
@@ -690,7 +715,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     return result;
   };
 
-  /* Human labels for the error summary, in on-screen order */
+  /* Fields that can be invalid, in on-screen order */
   const FIELD_LABELS: Record<string, string> = {
     fullName: "Full name",
     email: "Work email",
@@ -757,11 +782,11 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       setFormErrors(errors);
       setIsLoading(false);
       submittingRef.current = false;
-      // Move focus to the first invalid field (summary above is announced via role="alert")
+      // Move focus to the first invalid field; the count goes to the live region
       const order = Object.keys(FIELD_LABELS);
       const firstErrorField = order.find((k) => errors[k]) ?? Object.keys(errors)[0];
-      setSubmitFailed(false);
-      setSubmitStatus("");
+      const count = Object.keys(errors).length;
+      setSubmitStatus(`Please fix ${count === 1 ? "1 field" : `${count} fields`} to continue.`);
       setTimeout(() => focusField(firstErrorField), 0);
       return;
     }
@@ -795,7 +820,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       const { firstName, lastName } = getFirstAndLastName(formValues.fullName.value);
       const searchParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
       const interestedPackage = cleanParam(searchParams.get("interestedPackage"));
-      const sourceOrigin = cleanParam(searchParams.get("sourceOrigin"));
+      const sourceOrigin = getDisplayedSourceOrigin(searchParams.get("sourceOrigin"));
       const sourceUrl = typeof window !== "undefined" ? window.location.href.split("//")[1] || "" : "";
 
       const formattedOfferingsMap = getFormattedOfferingsMap();
@@ -822,7 +847,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
           country: selectedCountry.name,
           phone: `${selectedCountry.dialCode} ${formValues.phone.value}`,
           treat_type: "Stadium",
-          source_origin: sourceOrigin || "Stadium",
+          source_origin: sourceOrigin,
           source_url: sourceUrl,
           additionalinfo: formValues.additionalinfo.value,
           ...(isGdprCountry ? { subscribe_marketing_email: formValues.subscribeMarketingEmail.value } : {}),
@@ -873,6 +898,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       // 7. ChiliPiper Scheduling Modal
       const onScheduleSuccess = () => {
         gtagEvent("call-booked");
+        setSubmitStatus("Your call is booked. Taking you to your booking details…");
         const redirectToNext = () => {
           if (onSuccess) {
             onSuccess();
@@ -881,12 +907,9 @@ export const BookACallForm: FC<BookACallFormProps> = ({
           }
         };
 
-        if (isGmailAccount(formValues.email.value)) {
-          // 10s wait for gmail unknown sender security policy
-          setTimeout(redirectToNext, 10000);
-        } else {
-          redirectToNext();
-        }
+        /* Leave the calendar's confirmation on screen before moving on; Gmail
+           gets 10s for its unknown-sender security policy. */
+        setTimeout(redirectToNext, isGmailAccount(formValues.email.value) ? 10000 : 3000);
       };
 
       setSubmitStatus("Details submitted. Loading scheduling options…");
@@ -983,31 +1006,6 @@ export const BookACallForm: FC<BookACallFormProps> = ({
         {submitFailed && (
           <ErrorToast message={SUBMIT_ERROR} onClose={() => setSubmitFailed(false)} />
         )}
-        {Object.keys(formErrors).length > 0 && (
-          <div
-            role="alert"
-            className="rounded-lg border border-field-error bg-field-error-tint px-3.5 py-3 font-sans text-field text-field-error"
-          >
-            <p className="font-bold">
-              Please fix {Object.keys(formErrors).length === 1 ? "1 field" : `${Object.keys(formErrors).length} fields`} to continue:
-            </p>
-            <ul className="mt-1 list-disc pl-5">
-              {Object.keys(FIELD_LABELS)
-                .filter((k) => formErrors[k])
-                .map((k) => (
-                  <li key={k}>
-                    <button
-                      type="button"
-                      onClick={() => focusField(k)}
-                      className="text-left underline underline-offset-2"
-                    >
-                      {FIELD_LABELS[k]}: {formErrors[k]}
-                    </button>
-                  </li>
-                ))}
-            </ul>
-          </div>
-        )}
         <div className="grid grid-cols-1 gap-x-4 gap-y-3.5 md:grid-cols-2">
           {/* ================= FULL NAME ================= */}
           <div ref={fullNameRef} className={wrap}>
@@ -1033,7 +1031,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
           </div>
 
           {/* ================= WORK EMAIL ================= */}
-          <div ref={emailRef} className={wrap}>
+          <div ref={emailRef} className={`relative ${wrap}`}>
             <label htmlFor={ids.email} className={LABEL}>
               Work Email
             </label>
@@ -1050,10 +1048,7 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                 // Email personal address warning trigger
                 setShowEmailWarning(isNotWorkEmail(e.target.value));
               }}
-              onBlur={() => {
-                setIsEmailTouched(false);
-                handleEmailAndPhoneBlur();
-              }}
+              onBlur={() => setIsEmailTouched(false)}
               aria-required
               aria-invalid={!!formErrors.email}
               aria-describedby={formErrors.email ? errId("email") : undefined}
@@ -1061,11 +1056,11 @@ export const BookACallForm: FC<BookACallFormProps> = ({
             />
             {formErrors.email && <FieldError id={errId("email")}>{formErrors.email}</FieldError>}
 
-            {/* Personal Email Warning */}
+            {/* Personal Email Warning: floats under the field, so nothing moves */}
             {showEmailWarning && isEmailTouched && (
               <div
                 role="status"
-                className="field-menu-in relative flex gap-2.5 rounded-lg border border-field-warning-border bg-field-warning-bg py-3 pl-3 pr-9"
+                className="field-menu-in absolute inset-x-0 top-full z-30 mt-1.5 flex gap-2.5 rounded-lg border border-field-warning-border bg-field-warning-bg py-3 pl-3 pr-9 shadow-dropdown"
               >
                 <Info aria-hidden className="mt-px size-4 shrink-0 text-field-warning-icon" strokeWidth={2} />
                 <div className="flex flex-col gap-0.5">
@@ -1194,7 +1189,6 @@ export const BookACallForm: FC<BookACallFormProps> = ({
                   onChange={(e: ChangeEvent<HTMLInputElement>) =>
                     handleFieldChange("phone", normalizePhone(e.target.value, selectedCountry.dialCode))
                   }
-                  onBlur={handleEmailAndPhoneBlur}
                   aria-required
                   aria-invalid={!!formErrors.phone}
                   aria-describedby={formErrors.phone ? errId("phone") : undefined}

@@ -22,9 +22,11 @@ type Props = {
   eyebrowClassName: string;
   title: string;
   body: string;
+  /* sits between the body and the button */
+  children?: React.ReactNode;
 };
 
-export default function PostBooking({ eyebrow, eyebrowClassName, title, body }: Props) {
+export default function PostBooking({ eyebrow, eyebrowClassName, title, body, children }: Props) {
   return (
     <>
       <SiteHeader lightHero />
@@ -68,6 +70,7 @@ export default function PostBooking({ eyebrow, eyebrowClassName, title, body }: 
               >
                 {body}
               </p>
+              {children}
               <a
                 href={appUrl("/dashboard")}
                 data-animation="reveal"

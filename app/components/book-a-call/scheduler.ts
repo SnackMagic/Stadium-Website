@@ -15,6 +15,8 @@ const OPEN_TIMEOUT_MS = 15000;
    button lives inside its own frame, so a stuck one has no way out. */
 const ROUTE_TIMEOUT_MS = 45000;
 
+import { clearBooking, saveBooking } from "@/app/lib/booking";
+
 export type CalendarIssue = "already-booked" | "unavailable";
 
 /* The router refuses a second meeting for the same guest ("Guest already has a
@@ -110,6 +112,7 @@ export async function openScheduler({
     return;
   }
 
+  clearBooking();
   let booked = false;
   let left = false;
   let routed = false;
@@ -153,6 +156,13 @@ export async function openScheduler({
     if (!CHILIPIPER_ORIGIN.test(event.origin)) return;
     clearTimeout(watchdog);
     const data = event.data as { action?: unknown; url?: unknown } | null;
+    /* The picked time, for the thank-you page */
+    if (data?.action === "booking-confirmed" || data?.action === "booked") {
+      const { args } = event.data as { args?: unknown };
+      if (!saveBooking(args ?? data) && debug) {
+        console.info("ChiliPiper booking: no start time found in", Object.keys((args ?? data) as object));
+      }
+    }
     if (data?.action === "error" && isAlreadyBooked(data)) fail("already-booked");
     if (data?.action === "prospect-routed" || data?.action === "prospect-disqualified") {
       routed = true;

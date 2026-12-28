@@ -84,7 +84,7 @@ const TESTIMONIALS: TestimonialItem[] = [
 export default function BookACallPage() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader brandsOnly />
       <main
         id="main"
         tabIndex={-1}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import BookingDetails from "../components/BookingDetails";
 import PostBooking from "../components/PostBooking";
 
 /* /thank-you — recreated from https://www.bystadium.com/thank-you (measured
@@ -22,6 +23,8 @@ export default function ThankYouPage() {
       eyebrowClassName="text-accent-water-text"
       title="Thanks for booking your call"
       body="Your call’s officially on the calendar! While you wait, get started to see how effortless recognition, swag, and gifting can be."
-    />
+    >
+      <BookingDetails />
+    </PostBooking>
   );
 }

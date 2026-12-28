@@ -2728,3 +2728,15 @@ are in `app/components/holiday-gifting/`. Assets in `public/holiday-gifting/`.
   `NEXT_PUBLIC_HUBSPOT_HOLIDAY_GUIDE_FORM_GUID`); success shows the report link.
   Anchor `#download-holiday-gifting-guide-2026` matches the live page.
 - Header: Ways to engage → "Holiday Gift Guide" card links to `/holiday-gifting`.
+
+## Book a call follow-ups (2026-12-28, no Figma frames)
+
+Built with existing tokens only; redesign of /thank-you and /call-not-booked is pending.
+
+- Book a call header (`SiteHeader brandsOnly`): logo + brand lockups (md up, 18px high,
+  Confetti 16px, gap 32). White-text `footer-brand-*.svg` over the hero,
+  `header-brand-*.svg` (ink #181818) on the solid bar.
+- Footer newsletter (`NewsletterSignup`): title 16/600 white, field and button
+  `h-button-h` pills, field border white/30, error #ff8a9e, column max 24rem.
+- Thank-you booking card (`BookingDetails`): 1px grey-200 border, radius 16, padding 20,
+  title `text-body-lg` bold, rows `text-body-md`.

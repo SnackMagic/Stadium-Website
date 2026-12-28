@@ -127,7 +127,17 @@ function AuthLink({
   );
 }
 
-/* `lightHero`: pages whose hero is LIGHT (e.g. /ways-to-engage, whose hero was
+/* The brand sites, shown in place of the nav on `brandsOnly` pages (as the
+   original Book a Call page did). `file` picks the white-text lockup over the
+   hero and the ink-text one on the solid bar. */
+const BRAND_LINKS = [
+  { name: "Swagmagic", href: "https://www.swagmagic.com", file: "swagmagic", width: 181, height: 28, size: "h-[1.125rem]" },
+  { name: "Snackmagic", href: "https://www.snackmagic.com", file: "snackmagic", width: 184, height: 28, size: "h-[1.125rem]" },
+  { name: "Confetti", href: "https://www.withconfetti.com", file: "confetti-mark", width: 2054, height: 350, size: "h-4" },
+];
+
+/* `brandsOnly`: a focused page (Book a Call) — no nav, account or CTA.
+   `lightHero`: pages whose hero is LIGHT (e.g. /ways-to-engage, whose hero was
    rebuilt white in the 2026-08-19 Figma pass) must not get the over-hero
    treatment — white nav text on a white hero is invisible. Forcing the solid
    state gives the dark links + white bar Figma draws there. */
@@ -135,7 +145,8 @@ export default function SiteHeader({
   banner,
   lightHero = false,
   solidOnMobile = false,
-}: { banner?: string; lightHero?: boolean; solidOnMobile?: boolean } = {}) {
+  brandsOnly = false,
+}: { banner?: string; lightHero?: boolean; solidOnMobile?: boolean; brandsOnly?: boolean } = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   /* which accordion section is expanded in the mobile panel (Shopify
      mobile-nav pattern, 2026-06-12 — the mega-menu content was previously
@@ -388,6 +399,30 @@ export default function SiteHeader({
         <div className={`flex w-full items-center justify-between max-md:px-4 ${NAV_GUTTER} py-4 lg:h-16 lg:py-3`}>
           <Logo light={!solid} />
 
+          {brandsOnly ? (
+            /* md up: the three lockups don't fit beside the logo on a phone */
+            <ul aria-label="Our brands" className="hidden h-8 items-center gap-8 md:flex lg:h-10">
+              {BRAND_LINKS.map((brand) => (
+                <li key={brand.name}>
+                  <a
+                    href={brand.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex transition-opacity hover:opacity-70 ${solid ? "" : "focus-visible:outline-white"}`}
+                  >
+                    <Image
+                      src={`/${solid ? "header" : "footer"}-brand-${brand.file}.svg`}
+                      alt={brand.name}
+                      width={brand.width}
+                      height={brand.height}
+                      className={`w-auto ${brand.size}`}
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+          <>
           {/* Desktop nav links */}
           <nav aria-label="Main" className="hidden items-center gap-10 lg:flex">
             {NAV_ITEMS.map((item) =>
@@ -500,6 +535,8 @@ export default function SiteHeader({
               />
             ))}
           </button>
+          </>
+          )}
         </div>
 
         {/* Mega-menu panel — desktop only. OPEN = body slides

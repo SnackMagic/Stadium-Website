@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import AccessibilitySupportButton from "./AccessibilitySupportButton";
+import NewsletterSignup from "./NewsletterSignup";
 
 const LINK_COLUMNS: {
   heading: string;
@@ -136,6 +137,8 @@ export default function PageClose() {
                   </a>
                 </div>
               </div>
+
+              <NewsletterSignup />
 
               <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-4">

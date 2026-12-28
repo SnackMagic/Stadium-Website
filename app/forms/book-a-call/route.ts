@@ -7,7 +7,7 @@
 /* LIVE for every environment for now (there is no working staging host), so test
    submissions create real leads. Override with NEXT_PUBLIC_SM_API_HOST (inlined
    at build time: redeploy after a change). */
-const API_HOST = (process.env.NEXT_PUBLIC_SM_API_HOST || "https://api.snackmagic.com").replace(/\/+$/, "");
+const API_HOST = (process.env.NEXT_PUBLIC_SM_API_HOST || "https://api.bystadium.com").replace(/\/+$/, "");
 
 const MAX_BODY = 30_000; // above what the form fields can hold
 const TIMEOUT_MS = 18_000; // under the form's own 20s, so it gets an answer
