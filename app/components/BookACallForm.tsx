@@ -23,7 +23,6 @@ import {
   X,
 } from "lucide-react";
 import { DemoTopics, LucideCheckbox, Segmented } from "./book-a-call/ExpandedFields";
-import CalendarNotice from "./book-a-call/CalendarNotice";
 import { loadChiliPiper, openScheduler, type CalendarIssue } from "./book-a-call/scheduler";
 import { saveSignupRequired } from "@/app/lib/booking";
 import { setPendingLead } from "@/app/lib/pending-lead";
@@ -564,7 +563,6 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   const [submitStatus, setSubmitStatus] = useState("");
   const [submitFailed, setSubmitFailed] = useState(false);
   /* Lead saved, but no meeting could be offered: say why, stay on the page */
-  const [calendarIssue, setCalendarIssue] = useState<CalendarIssue | null>(null);
   /* Stays set once the lead is saved, so it can't be sent twice */
   const submittingRef = useRef(false);
 
@@ -781,7 +779,6 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     submittingRef.current = true;
     setIsLoading(true);
     setSubmitFailed(false);
-    setCalendarIssue(null);
     setSubmitStatus("Submitting your details…");
 
     const errors = validateForm();
@@ -921,15 +918,16 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       };
 
       setSubmitStatus("Details submitted. Loading scheduling options…");
-      openCalendar(analyticsPayload, onScheduleSuccess, () => {
-        /* no reload, so the lead stays in memory and that page can reopen the calendar */
+      /* no reload, so the lead stays in memory and that page can reopen the calendar */
+      const toNotBooked = () => {
         setPendingLead(analyticsPayload);
         router.push(ENV_CONFIG.CALL_NOT_BOOKED_PAGE_URL);
-      }, (issue) => {
-        submittingRef.current = false;
-        setIsLoading(false);
-        setSubmitStatus("");
-        setCalendarIssue(issue);
+      };
+      router.prefetch(ENV_CONFIG.CALL_NOT_BOOKED_PAGE_URL);
+      openCalendar(analyticsPayload, onScheduleSuccess, toNotBooked, (issue) => {
+        /* no popup: a second booking is already confirmed, anything else can retry */
+        if (issue === "already-booked") router.push(ENV_CONFIG.THANK_YOU_PAGE_URL);
+        else toNotBooked();
       });
       // The button stays busy while the calendar is up
     } catch (err) {
@@ -1012,7 +1010,6 @@ export const BookACallForm: FC<BookACallFormProps> = ({
         <p role="status" aria-live="polite" className="sr-only">
           {submitStatus}
         </p>
-        {calendarIssue && <CalendarNotice issue={calendarIssue} onClose={() => setCalendarIssue(null)} />}
         {submitFailed && (
           <ErrorToast message={SUBMIT_ERROR} onClose={() => setSubmitFailed(false)} />
         )}

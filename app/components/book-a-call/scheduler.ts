@@ -162,9 +162,10 @@ export async function openScheduler({
 
   signal?.addEventListener("abort", () => void leave(), { once: true });
 
-  /* The router does not call onClose: on close (and possibly after booking) it
-     posts a REDIRECT that ChiliPiper's script follows to another site. A
-     capture listener runs first, so the visitor stays on this one. */
+  /* The router does not call onClose. Its close button posts "close", acted on
+     at once; it can also post a REDIRECT (on close or after booking) that
+     ChiliPiper's script follows to another site. A capture listener runs first,
+     so the visitor stays on this one. */
   listen((event) => {
     if (!CHILIPIPER_ORIGIN.test(event.origin)) return;
     clearTimeout(watchdog);
@@ -175,7 +176,9 @@ export async function openScheduler({
       if (!saveBooking(args ?? data) && debug) {
         console.info("ChiliPiper booking: no start time found in", Object.keys((args ?? data) as object));
       }
+      confirmBooked(); // so closing the confirmation screen can't read as "not booked"
     }
+    if (data?.action === "close") notBooked(); // does nothing once booked or failed
     if (data?.action === "error" && isAlreadyBooked(data)) fail("already-booked");
     if (data?.action === "prospect-routed" || data?.action === "prospect-disqualified") {
       routed = true;

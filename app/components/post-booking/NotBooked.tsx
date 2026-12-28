@@ -6,8 +6,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { ENV_CONFIG, gtagEvent } from "@/app/components/BookACallForm";
-import CalendarNotice from "@/app/components/book-a-call/CalendarNotice";
-import { openScheduler, type CalendarIssue } from "@/app/components/book-a-call/scheduler";
+import { openScheduler } from "@/app/components/book-a-call/scheduler";
 import { getPendingLead, setPendingLead } from "@/app/lib/pending-lead";
 
 import { useAccountLink } from "./account";
@@ -21,8 +20,7 @@ export default function NotBooked() {
   const router = useRouter();
   const account = useAccountLink();
   /* "none" until the effect knows better, so server and client first paint match */
-  const [state, setState] = useState<"none" | "calendar" | "failed" | "booked">("none");
-  const [issue, setIssue] = useState<CalendarIssue | null>(null);
+  const [state, setState] = useState<"none" | "calendar" | "booked">("none");
   const [lead, setLead] = useState<Record<string, unknown> | null>(null);
 
   /* read after hydration, a tick later so a remount (React strict mode) can't
@@ -63,9 +61,11 @@ export default function NotBooked() {
           );
         },
         onNotBooked: () => {},
-        onFailed: (problem) => {
-          setState("failed");
-          setIssue(problem);
+        onFailed: (issue) => {
+          if (issue === "already-booked") {
+            setPendingLead(null);
+            router.replace(ENV_CONFIG.THANK_YOU_PAGE_URL);
+          } else setState("none"); // the "Choose a time" version of the page
         },
       });
     }, 0);
@@ -104,14 +104,12 @@ export default function NotBooked() {
           />
         </div>
       ) : (
-        state === "none" && (
-          <Link
-            href="/book-a-call"
-            className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-pricing-ink px-7 font-sans text-button-primary uppercase text-white transition-all duration-200 hover:bg-grey-700 active:scale-[0.98]"
-          >
-            Choose a time
-          </Link>
-        )
+        <Link
+          href="/book-a-call"
+          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-pricing-ink px-7 font-sans text-button-primary uppercase text-white transition-all duration-200 hover:bg-grey-700 active:scale-[0.98]"
+        >
+          Choose a time
+        </Link>
       )}
 
       <a
@@ -121,7 +119,6 @@ export default function NotBooked() {
         Get started without a call
         <ArrowRight aria-hidden className="size-4" />
       </a>
-      {issue && <CalendarNotice issue={issue} onClose={() => setIssue(null)} />}
     </>
   );
 }
