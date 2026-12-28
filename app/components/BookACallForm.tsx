@@ -16,7 +16,6 @@ import { trackEvent, type TrackParams } from "../lib/tracking/dataLayer";
 import {
   Check,
   ChevronDown,
-  CircleAlert,
   Info,
   LoaderCircle,
   PenLine,
@@ -473,9 +472,10 @@ const Chevron: FC<{ open: boolean }> = ({ open }) => (
 
 const OptionCheck: FC = () => <Check aria-hidden className="size-3.5 shrink-0" strokeWidth={2.5} />;
 
+/* Only the red border shows. The message stays for screen readers, which can't
+   see the colour: the field points at it with aria-describedby. */
 const FieldError: FC<{ id: string; children: React.ReactNode }> = ({ id, children }) => (
-  <p id={id} className="flex items-center gap-1 font-sans text-field-hint text-field-error">
-    <CircleAlert aria-hidden className="size-3.5 shrink-0" strokeWidth={2} />
+  <p id={id} className="sr-only">
     {children}
   </p>
 );
@@ -733,7 +733,10 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   };
   const focusField = (name: string) => {
     const el = fieldRefs[name]?.current;
-    const control = el?.querySelector<HTMLElement>("input, textarea, button");
+    /* the phone row starts with the country button: go to the number itself */
+    const control =
+      el?.querySelector<HTMLElement>('input[type="tel"]') ??
+      el?.querySelector<HTMLElement>("input, textarea, button");
     (control ?? el)?.focus({ preventScroll: true });
     el?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
@@ -782,7 +785,6 @@ export const BookACallForm: FC<BookACallFormProps> = ({
     setSubmitStatus("Submitting your details…");
 
     const errors = validateForm();
-    if (errors.offerings) setIsDemoOpen(true);
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       setIsLoading(false);

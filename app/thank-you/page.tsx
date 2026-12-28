@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function ThankYouPage() {
   return (
-    <PostBooking>
+    <PostBooking fullNav>
       <BookingConfirmed />
     </PostBooking>
   );

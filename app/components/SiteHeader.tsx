@@ -127,13 +127,14 @@ function AuthLink({
   );
 }
 
-/* The brand sites, shown in place of the nav on `brandsOnly` pages (as the
-   original Book a Call page did). `file` picks the white-text lockup over the
-   hero and the ink-text one on the solid bar. */
-const BRAND_LINKS = [
-  { name: "Swagmagic", href: "https://www.swagmagic.com", file: "swagmagic", width: 181, height: 28, size: "h-[1.125rem]" },
-  { name: "Snackmagic", href: "https://www.snackmagic.com", file: "snackmagic", width: 184, height: 28, size: "h-[1.125rem]" },
-  { name: "Confetti", href: "https://www.withconfetti.com", file: "confetti-mark", width: 2054, height: 350, size: "h-4" },
+/* The brand lockups, shown in place of the nav on `brandsOnly` pages. Not
+   links: the Stadium logo is the only way off these pages from the header.
+   `file` picks the white-text lockup over the hero and the ink-text one on the
+   solid bar. */
+const BRANDS = [
+  { name: "Swagmagic", file: "swagmagic", width: 181, height: 28, size: "h-[1.125rem]" },
+  { name: "Snackmagic", file: "snackmagic", width: 184, height: 28, size: "h-[1.125rem]" },
+  { name: "Confetti", file: "confetti-mark", width: 2054, height: 350, size: "h-4" },
 ];
 
 /* `brandsOnly`: a focused page (Book a Call) — no nav, account or CTA.
@@ -402,22 +403,15 @@ export default function SiteHeader({
           {brandsOnly ? (
             /* md up: the three lockups don't fit beside the logo on a phone */
             <ul aria-label="Our brands" className="hidden h-8 items-center gap-8 md:flex lg:h-10">
-              {BRAND_LINKS.map((brand) => (
-                <li key={brand.name}>
-                  <a
-                    href={brand.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`inline-flex transition-opacity hover:opacity-70 ${solid ? "" : "focus-visible:outline-white"}`}
-                  >
-                    <Image
-                      src={`/${solid ? "header" : "footer"}-brand-${brand.file}.svg`}
-                      alt={brand.name}
-                      width={brand.width}
-                      height={brand.height}
-                      className={`w-auto ${brand.size}`}
-                    />
-                  </a>
+              {BRANDS.map((brand) => (
+                <li key={brand.name} className="inline-flex">
+                  <Image
+                    src={`/${solid ? "header" : "footer"}-brand-${brand.file}.svg`}
+                    alt={brand.name}
+                    width={brand.width}
+                    height={brand.height}
+                    className={`w-auto ${brand.size}`}
+                  />
                 </li>
               ))}
             </ul>

@@ -3,12 +3,19 @@ import SiteHeader from "./SiteHeader";
 
 /* The page shown after the scheduling calendar: /thank-you (booked) and
    /call-not-booked (closed without picking a time). Figma n9SjmDjzB1PeZAYJ5w43fr
-   → "Full page · Booking confirmed / Call not booked" (in 8103:13716): the
-   Book a Call header, one centred column, the site footer. */
-export default function PostBooking({ children }: { children: React.ReactNode }) {
+   → "Full page · Booking confirmed / Call not booked" (in 8103:13716): one
+   centred column and the site footer. `fullNav`: the booking is done, so
+   /thank-you gets the site's main nav; otherwise the Book a Call header. */
+export default function PostBooking({
+  children,
+  fullNav = false,
+}: {
+  children: React.ReactNode;
+  fullNav?: boolean;
+}) {
   return (
     <>
-      <SiteHeader brandsOnly lightHero />
+      <SiteHeader brandsOnly={!fullNav} lightHero />
       <main
         id="main"
         tabIndex={-1}

@@ -2745,9 +2745,10 @@ Built with existing tokens only; redesign of /thank-you and /call-not-booked is 
 
 Supersedes the illustrated layout above. Figma `n9SjmDjzB1PeZAYJ5w43fr`, frames "Full page · …" inside `8103:13716`.
 
-- Shell (`PostBooking`): `SiteHeader brandsOnly lightHero`, one centred column, `PageClose`. Padding 88 above / 96 below the content at desktop. No illustration.
+- Shell (`PostBooking`): `/thank-you` uses the full site nav (`SiteHeader lightHero`), `/call-not-booked` the Book a Call header (`brandsOnly`, brand lockups not linked). One centred column, `PageClose`. Padding 88 above / 96 below the content at desktop. No illustration.
 - Headline `text-display-confirm` (48/54 Satoshi Bold), mobile `text-heading-md`; body 18/28 grey-500.
 - Panel: grey-100, radius 24, padding 24, 520 wide. Call card inside: white, 1px grey-200, radius 16; date tile 64, radius 12.
 - Buttons: 48h pill, pricing-ink. Pills: `status-success-*` (Confirmed), `status-warning-*` (Just one more step).
 - Account button: "Create account" / "Log in" from the lead API's `signupRequired`; "Get started" when unknown.
 - Not booked: ChiliPiper inline (`domElement`) in a 640 panel, min height 560. The lead is held in memory only (`app/lib/pending-lead.ts`); reload or direct visit shows "Choose a time" → `/book-a-call`.
+- Book-a-call form errors (2026-12-28): red border only; messages are screen-reader-only. Submit moves focus and scrolls to the first invalid field.
