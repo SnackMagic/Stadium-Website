@@ -17,7 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
      Clicking the dim backdrop or pressing Esc closes it and pauses the film.
    Sits below the nav (z-30) so the dropdown's backdrop blur covers the widget. */
 
-const VIDEO_SRC = "/videos/film/stadium-film.mp4";
+const VIDEO_SRC = "/videos/film/stadium-film-v2.mp4"; // rename on every re-cut: /videos is cached for a day
 const THUMB_SRC = "/videos/film/stadium-film-thumb-v2.webp"; // static: modal poster + reduced motion
 const LOOP_SRC = "/videos/film/stadium-film-loop-3s-b.webp"; // 3 s loop (0:50–0:53), animated webp
 const EXIT_MS = 220; // keep in sync with the duration-200 transitions below
