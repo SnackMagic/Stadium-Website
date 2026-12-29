@@ -173,6 +173,7 @@ export default function PricingHero({ brand }: { brand?: PricingBrand }) {
               (five columns need ≥ ~1300) */}
           <ul
             data-animation="reveal"
+            data-reveal-static="below-lg"
             className="grid w-full grid-cols-1 gap-4 md:grid-cols-6 md:gap-5 wide:grid-cols-5 wide:gap-4"
           >
             {PASSES.map((p, i) => {

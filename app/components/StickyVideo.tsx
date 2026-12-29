@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/* "Watch the film" — floating bottom-right widget + modal player.
+/* "Watch the film" — floating widget + modal player. Bottom-left on phones (the chat
+   launcher owns bottom-right), bottom-right from `md`.
 
    - Loading: nothing here is requested on the initial page load. The thumbnail
      (a ~0.5 MB, 3 s looping animated webp) is only mounted after the window `load` event + an idle
@@ -174,7 +175,7 @@ export default function StickyVideo() {
         ref={widgetRef}
         aria-hidden={!visible}
         inert={!visible}
-        className={`fixed bottom-4 right-4 z-30 w-1/3 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:bottom-6 md:right-6 md:w-[17rem] ${
+        className={`fixed bottom-4 left-4 z-30 w-1/3 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:bottom-6 md:left-auto md:right-6 md:w-[17rem] ${
           visible
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-8 opacity-0"

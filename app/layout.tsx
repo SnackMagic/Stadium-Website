@@ -151,6 +151,16 @@ export default function RootLayout({
             transform: none;
             filter: none;
           }
+          /* data-reveal-static="below-lg": no reveal on mobile/tablet, for tall
+             stacked blocks that would otherwise sit blank until scrolled. */
+          @media (max-width: 63.9375rem) {
+            [data-animation="reveal"][data-reveal-static="below-lg"] {
+              opacity: 1;
+              transform: none;
+              filter: none;
+              transition: none;
+            }
+          }
           @media (prefers-reduced-motion: reduce) {
             [data-animation="reveal"] {
               opacity: 1;
