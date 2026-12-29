@@ -134,7 +134,11 @@ function CtaPill({ section, show, ended }: { section: SectionData; show: boolean
         Talk to sales
       </a>
       {section.pageLabel ? (
-        <a href={section.catalogHref} className={btn}>
+        <a
+          href={section.catalogHref}
+          {...(section.catalogHref.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className={btn}
+        >
           {section.pageLabel}
         </a>
       ) : (

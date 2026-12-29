@@ -184,7 +184,7 @@ export default function CatalogProductModal({
             </a>
             <a
               href={section.catalogHref}
-              {...(section.pageLabel ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+              {...(section.pageLabel && !section.catalogHref.startsWith("http") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
               className="inline-flex h-[3.75rem] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-black px-6 font-sans text-catalog-button-lg uppercase text-black transition-all duration-200 hover:bg-black hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black "
             >
               <span className="[text-box-edge:cap_alphabetic] [text-box-trim:trim-both]">

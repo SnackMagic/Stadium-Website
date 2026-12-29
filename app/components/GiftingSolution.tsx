@@ -27,8 +27,8 @@ const items: TabsShowcaseItem[] = [
     image: holiday,
     imageAlt:
       "A kraft-paper gift box tied with a red ribbon and a sprig of pine, left on a sunlit stone doorstep",
-    cta: "Explore HOLIDAY gifting",
-    href: "/catalog#gifts",
+    cta: "Talk To Sales",
+    href: "/book-a-call",
   },
   {
     id: "employee-gifting",
@@ -44,8 +44,8 @@ const items: TabsShowcaseItem[] = [
     image: employee,
     imageAlt:
       "An employee at a sunlit desk lifting the lid off a cream gift box holding a folded knit sweater",
-    cta: "Explore EMPLOYEE gifting",
-    href: "/catalog#gifts",
+    cta: "Talk To Sales",
+    href: "/book-a-call",
   },
   {
     id: "client-prospect-gifting",
@@ -62,8 +62,8 @@ const items: TabsShowcaseItem[] = [
     image: client,
     imageAlt:
       "A handwritten note being signed beside an open gift box and a bottle of red wine on a wooden desk",
-    cta: "Explore CLIENT gifting",
-    href: "/catalog#gifts",
+    cta: "Talk To Sales",
+    href: "/book-a-call",
   },
   {
     id: "partner-gifting",
@@ -80,8 +80,8 @@ const items: TabsShowcaseItem[] = [
     image: partner,
     imageAlt:
       "A black partner gift box holding a tumbler, a notebook and a folded scarf, with a thank-you card and a vase of olive leaves",
-    cta: "Explore partner gifting",
-    href: "/catalog#gifts",
+    cta: "Talk To Sales",
+    href: "/book-a-call",
   },
   {
     id: "automated-gifting",
@@ -95,7 +95,7 @@ const items: TabsShowcaseItem[] = [
       "Set once, runs all year",
     ],
     graphic: <Automated alt="The Stadium automations screen: a New hire welcome rule wired from a Workday trigger to a Welcome Kit on day one, above a table of active birthday, anniversary, onboarding and renewal automations" />,
-    cta: "Explore AUTOMATED gifting",
+    cta: "Talk To Sales",
     href: "/book-a-call",
   },
   {
@@ -109,8 +109,8 @@ const items: TabsShowcaseItem[] = [
     image: stores,
     imageAlt:
       "A branded Halden gift shop page with a Featured Picks grid of wine glasses, a leather backpack, a brass tumbler and a steel tumbler, each priced in points",
-    cta: "Explore gift stores",
-    href: "/catalog#gifts",
+    cta: "Talk To Sales",
+    href: "/book-a-call",
   },
 ];
 
