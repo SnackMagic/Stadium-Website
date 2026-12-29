@@ -2750,6 +2750,6 @@ Supersedes the illustrated layout above. Figma `n9SjmDjzB1PeZAYJ5w43fr`, frames 
 - Panel: grey-100, radius 24, padding 24, 520 wide. Call card inside: white, 1px grey-200, radius 16; date tile 64, radius 12.
 - Buttons: 48h pill, pricing-ink. Pills: `status-success-*` (Confirmed), `status-warning-*` (Just one more step).
 - Account button: "Create account" / "Log in" from the lead API's `signupRequired`; "Get started" when unknown.
-- Not booked: ChiliPiper inline (`domElement`) in a 640 panel, min height 560. The lead is held in memory only (`app/lib/pending-lead.ts`); reload or direct visit shows "Choose a time" → `/book-a-call`.
 - Book-a-call form errors (2026-12-28): red border only; messages are screen-reader-only. Submit moves focus and scrolls to the first invalid field.
 - Calendar outcomes (2026-12-28): no popups. Close → /call-not-booked at once; could not open → same page; already booked → /thank-you.
+- Not booked (2026-12-29): static page as before the redesign (message + "Get started"), no second calendar. Leaving the form for it is a full page load.

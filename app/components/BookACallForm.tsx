@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import React, {
   useState,
   useEffect,
@@ -25,7 +24,6 @@ import {
 import { DemoTopics, LucideCheckbox, Segmented } from "./book-a-call/ExpandedFields";
 import { loadChiliPiper, openScheduler, type CalendarIssue } from "./book-a-call/scheduler";
 import { saveSignupRequired } from "@/app/lib/booking";
-import { setPendingLead } from "@/app/lib/pending-lead";
 import ErrorToast from "./common/ErrorToast";
 
 /* ==========================================================================
@@ -569,7 +567,6 @@ export const BookACallForm: FC<BookACallFormProps> = ({
   // Countries
   const [selectedCountry, setSelectedCountry] = useState(COUNTRIES[0]);
   const [countrySearch, setCountrySearch] = useState("");
-  const router = useRouter();
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
 
   // Team dropdown
@@ -918,15 +915,13 @@ export const BookACallForm: FC<BookACallFormProps> = ({
       };
 
       setSubmitStatus("Details submitted. Loading scheduling options…");
-      /* no reload, so the lead stays in memory and that page can reopen the calendar */
+      /* a full page load, which also takes ChiliPiper down with it */
       const toNotBooked = () => {
-        setPendingLead(analyticsPayload);
-        router.push(ENV_CONFIG.CALL_NOT_BOOKED_PAGE_URL);
+        window.location.href = ENV_CONFIG.CALL_NOT_BOOKED_PAGE_URL;
       };
-      router.prefetch(ENV_CONFIG.CALL_NOT_BOOKED_PAGE_URL);
       openCalendar(analyticsPayload, onScheduleSuccess, toNotBooked, (issue) => {
         /* no popup: a second booking is already confirmed, anything else can retry */
-        if (issue === "already-booked") router.push(ENV_CONFIG.THANK_YOU_PAGE_URL);
+        if (issue === "already-booked") window.location.href = ENV_CONFIG.THANK_YOU_PAGE_URL;
         else toNotBooked();
       });
       // The button stays busy while the calendar is up
