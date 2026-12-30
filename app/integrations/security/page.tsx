@@ -161,7 +161,7 @@ export default function SecurityPage() {
           description="Stadium supports data retention and deletion requirements."
           gridColumns={4}
           media={false}
-          cta={{ label: "View subprocessors", href: "https://www.bystadium.com/security-subprocessors" }}
+          cta={{ label: "View subprocessors", href: "/security-subprocessors" }}
           items={[
             { title: "Data Ownership", description: "Your organization retains ownership of its data." },
             { title: "Data Management", description: "Stadium supports data retention and deletion requirements." },

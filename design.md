@@ -1672,7 +1672,8 @@ Figma n9SjmDjzB1PeZAYJ5w43fr, frame **Batch 3** `5443:23009` on "🧪 Final Hero
 
 Reusable template for long-form static content: `/privacy-policy`,
 `/terms-of-use`, `/points-terms-of-use`, `/safelist`, and any future legal /
-policy page. Figma `n9SjmDjzB1PeZAYJ5w43fr` → frame "static content page
+policy page. `/security-subprocessors` uses it from a `.tsx` page: its 3-column table stacks
+into one block per vendor below `md`. Figma `n9SjmDjzB1PeZAYJ5w43fr` → frame "static content page
 template" (`5706:6693`) → **FINAL · Layout B** (desktop 1440 + mobile 390 closed /
 dropdown open / dropdown search). Replaces the old `PageLayout` + `PageHero`.
 
